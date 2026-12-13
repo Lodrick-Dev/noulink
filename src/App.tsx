@@ -13,6 +13,8 @@ import MentionsLegales from "./components/Legales/MentionsLegales";
 import PolitiqueConfidentialite from "./components/Legales/PolitiqueConfidentialite";
 import Cgu from "./components/Legales/Cgu";
 import LandingPage from "./Home/LandingPageV2/LandingPage";
+import TerritoryLandingPage from "./Home/LandingPageV2/TerritoryLandingPage";
+import LocationRedirect from "./Home/LandingPageV2/LocationRedirect";
 // import { PopCookies } from "./components/PopCookies/PopCookies";
 import ConsentementRGPD from "./components/Legales/ConsentementRGPD";
 import Cgv from "./components/Legales/Cgv";
@@ -49,6 +51,7 @@ function App() {
   }, [location]);
   return (
     <StyledApp>
+      <LocationRedirect />
       <ConsentementRGPD />
       <LegalUpdateModal />
       {popFacture && <FormFacture setPopFacture={setPopFacture} />}
@@ -58,6 +61,7 @@ function App() {
         </Slide>
       )}
       {location.pathname !== "/" &&
+        !["/gy", "/gd", "/mt", "/my"].includes(location.pathname) &&
         location.pathname !== "/conf-email" &&
         location.pathname !== "/conf-email/customer" && <Header />}
       {/* {location.pathname !== "/" && <PopCookies />} */}
@@ -106,6 +110,11 @@ function App() {
           element={<PolitiqueConfidentialite />}
         />
         <Route path="/home" element={<Home />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/gy" element={<TerritoryLandingPage />} />
+        <Route path="/gd" element={<TerritoryLandingPage />} />
+        <Route path="/mt" element={<TerritoryLandingPage />} />
+        <Route path="/my" element={<TerritoryLandingPage />} />
         <Route path="*" element={<LandingPage />} />
       </Routes>
       <Footer />

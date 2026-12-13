@@ -33,6 +33,7 @@ export type TypeDocDashboard = {
   updatedAt: string;
   pseudo?: string;
   ville?: string;
+  territoire?: string;
   saveur?: string;
   statut?: number;
   isPremium?: boolean;
@@ -311,6 +312,7 @@ const Dashboard = ({
           name={restaurant?.pseudo}
           saveur={restaurant?.saveur}
           villebase={restaurant?.ville}
+          territoirebase={restaurant?.territoire}
           description={restaurant?.description}
           id={id}
           setCallA={setCallA}

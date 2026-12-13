@@ -9,6 +9,9 @@ import { useNavigate } from "react-router-dom";
 import Resto from "./Resto";
 import LoadingBlue from "../Loading/LoadingBlue";
 import { FormClient } from "../Refresh/DataDoc/Forms/FormClient";
+import type { RegionCode } from "../../Home/LandingPageV2/territories";
+
+const MAX_GUEST_RESTAURANTS = 30;
 
 export type TypeSpecialities = {
   id: string;
@@ -35,7 +38,13 @@ export type TypeDocProps = {
   instagram?: string;
   snapchat?: string;
 };
-const ListesHome = ({ saveur }: { saveur: string }) => {
+const ListesHome = ({
+  saveur,
+  territoire,
+}: {
+  saveur: string;
+  territoire: RegionCode | "";
+}) => {
   const [restaurants, setRestaurant] = useState<TypeDocProps[] | null>(null);
   const [getOne, setGetOne] = useState<TypeDocProps | null>(null);
   const [loading, setLoading] = useState(true);
@@ -43,28 +52,42 @@ const ListesHome = ({ saveur }: { saveur: string }) => {
 
   const nav = useNavigate();
   const { ville } = Dynamic();
+  const visibleRestaurants = restaurants?.slice(0, MAX_GUEST_RESTAURANTS);
   // const [ville, setVille] = useState(""); // facultatif
   // const [saveur, setSaveur] = useState(""); // facultatif
 
   const fetchRestaurants = async () => {
+    const city = ville.trim();
+    if (!territoire && city) {
+      setRestaurant([]);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
+      const params = new URLSearchParams({
+        saveur: saveur.trim().toLowerCase(),
+      });
+      if (territoire) {
+        params.set("territoire", territoire);
+      }
+      if (city) {
+        params.set("ville", city.toLowerCase());
+      }
       const res = await axios({
         method: "get",
-        url: `${
-          import.meta.env.VITE_APP_API
-        }restaurant/all?ville=${ville}&saveur=${saveur}`,
+        url: `${import.meta.env.VITE_APP_API}restaurant/all?${params.toString()}`,
         withCredentials: true,
       });
       if (res.data) {
         setRestaurant(res.data);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.log(error);
 
       console.error("Erreur lors de la récupération des restaurants :", error);
-      if (error.response.data.error) {
-        // toast.info(error.response.data.error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
         setRestaurant([]);
       } else {
         toast.error("Oups, une erreur !");
@@ -93,24 +116,42 @@ const ListesHome = ({ saveur }: { saveur: string }) => {
     if (getOne) {
       setGetOne(null);
     }
-  }, [ville, saveur]);
+  }, [ville, saveur, territoire]);
   return (
     <StyledListesHome>
       {loading ? (
         <div className="loading-blue">
           <LoadingBlue />
         </div>
+      ) : !territoire && ville.trim() ? (
+        <p className="select-city">
+          {ville.trim()
+            ? `Choisis le territoire de ${ville} pour afficher les restaurants correspondants.`
+            : "Saisis ta ville, puis choisis ton territoire pour découvrir les restaurants à proximité."}
+        </p>
       ) : (
         <>
           {!getOne && (
             <div className="legend-sub">
               {" "}
-              <span className="legend-text">Inscrits : </span>{" "}
+              <span className="legend-text">
+                {ville.trim()
+                  ? `Restaurants à ${ville}`
+                  : territoire
+                    ? "Restaurants du territoire"
+                    : "Restaurants à découvrir"}
+              </span>{" "}
               <button
                 className="not-found"
                 onClick={() => setFormClient((prev) => !prev)}
               >
-                {formClient ? "Fermer" : "Pas de vendeur dans ta ville ?"}
+                {formClient
+                  ? "Fermer"
+                  : ville.trim()
+                    ? "Pas de vendeur dans ta ville ?"
+                    : territoire
+                      ? "Pas de vendeur dans ce territoire ?"
+                      : "Pas encore de restaurant ?"}
               </button>{" "}
             </div>
           )}
@@ -118,6 +159,7 @@ const ListesHome = ({ saveur }: { saveur: string }) => {
           <div className="list-one">
             {getOne && (
               <Resto
+                variant="home"
                 _id={getOne._id}
                 pseudo={getOne.pseudo}
                 ville={getOne.ville}
@@ -134,10 +176,10 @@ const ListesHome = ({ saveur }: { saveur: string }) => {
                 specialities={getOne.specialities && getOne.specialities}
               />
             )}
-            {restaurants &&
-              restaurants.length > 0 &&
+            {visibleRestaurants &&
+              visibleRestaurants.length > 0 &&
               !getOne &&
-              restaurants.map((resto) => (
+              visibleRestaurants.map((resto) => (
                 <One
                   key={resto._id}
                   profil={resto.profil}
@@ -148,6 +190,13 @@ const ListesHome = ({ saveur }: { saveur: string }) => {
                   actionClick={getOneById}
                 />
               ))}
+            {restaurants?.length === 0 && !getOne && (
+              <p className="empty-restaurants">
+                {territoire
+                  ? `Aucun restaurant ne correspond à cette recherche. Les établissements doivent renseigner leur territoire pour apparaître ici.`
+                  : "Aucun restaurant à afficher pour le moment."}
+              </p>
+            )}
             {restaurants && restaurants.length < 0 && !getOne && (
               <button onClick={() => nav("/inscription")}>Commencer</button>
             )}
@@ -207,9 +256,12 @@ const StyledListesHome = styled.section`
   .list-one {
     display: flex;
     justify-content: center;
+    align-items: stretch;
     flex-wrap: wrap;
+    gap: 18px;
     padding: 20px;
-    > button {
+
+    > button:not(.restaurant-card) {
       padding: 5px 25px;
       border: none;
       outline: none;
@@ -220,7 +272,19 @@ const StyledListesHome = styled.section`
       box-shadow: 1px 1px 5px ${COLORS.green};
       transition: 1s;
     }
-    > button:hover {
+    .select-city {
+      padding: 18px;
+      color: ${COLORS.main};
+      text-align: center;
+    }
+    .empty-restaurants {
+      flex-basis: 100%;
+      margin: 0;
+      padding: 20px;
+      color: ${COLORS.TexteSecondaire};
+      text-align: center;
+    }
+    > button:not(.restaurant-card):hover {
       transition: 1s;
       transform: scale(1.1);
       background: ${COLORS.yellow};
@@ -232,6 +296,7 @@ const StyledListesHome = styled.section`
       padding: 0px;
       flex-direction: column;
       align-items: center;
+      gap: 14px;
     }
   }
 `;

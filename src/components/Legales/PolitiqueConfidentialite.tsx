@@ -165,7 +165,13 @@ Notamment :
 
 Nou Link ne conserve pas d'historique de déplacements ni de position GPS précise lorsque ces données ne sont pas nécessaires au fonctionnement du service.
 
-Lorsque l'application demande une autorisation d'accès à la localisation, celle-ci peut être refusée ou modifiée à tout moment depuis les paramètres du téléphone.
+Sur le site web, la détection du territoire est proposée après une information préalable et n'est lancée qu'après le clic de l'utilisateur et l'autorisation du navigateur. Les coordonnées sont utilisées dans le navigateur pour déterminer si l'utilisateur se trouve en Guyane, en Guadeloupe, en Martinique ou à Mayotte ; elles ne sont pas transmises à Nou Link ni enregistrées par le site. Le résultat de la détection ou le territoire choisi manuellement est mémorisé dans un cookie pendant six mois afin d'adapter les restaurants affichés et la page proposée.
+
+L'utilisateur peut aussi saisir manuellement une ville et choisir son territoire sur la page de découverte. La ville sélectionnée est mémorisée dans un cookie pendant trois mois pour filtrer les restaurants. Ces choix peuvent être modifiés depuis la page de découverte ou supprimés dans les paramètres du navigateur. Aucun de ces cookies ne contient de coordonnées GPS précises.
+
+Pour passer commande, la ville et le territoire enregistrés dans le profil client sont utilisés afin de vérifier que le restaurant se trouve dans la même zone. Ces informations sont enregistrées dans le profil jusqu'à sa suppression ou sa mise à jour.
+
+Dans l'application mobile, l'autorisation d'accès à la localisation peut être refusée ou modifiée à tout moment depuis les paramètres du téléphone.
 
 Nou Link limite la collecte des données de localisation aux informations nécessaires aux fonctionnalités proposées.`,
     },
@@ -186,6 +192,8 @@ Les données de mesure d'audience ne sont utilisées que pour les finalités ind
       content: `Le site web de Nou Link peut utiliser des cookies ou autres traceurs nécessaires à son fonctionnement et, lorsque cela est applicable, des traceurs destinés à mesurer l'audience.
 
 Les traceurs strictement nécessaires au fonctionnement du service peuvent être utilisés sans consentement lorsqu'ils répondent aux conditions prévues par la réglementation.
+
+Le site peut mémoriser le territoire détecté ou choisi manuellement dans un cookie pendant six mois, ainsi que la ville choisie pour la recherche dans un cookie pendant trois mois. Ces cookies ne contiennent pas les coordonnées GPS précises.
 
 Les traceurs nécessitant le consentement de l'utilisateur ne sont activés qu'après obtention de celui-ci.
 

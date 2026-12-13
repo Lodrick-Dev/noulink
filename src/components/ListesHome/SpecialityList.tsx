@@ -133,13 +133,12 @@ const Subtitle = styled.p`
   text-align: center;
 `;
 const SpecialitiesGrid = styled.div`
-  display: flex;
-  background: grey;
-  min-width: 400px;
-  overflow-x: scroll;
-
-  @media screen and (max-width: 450px) {
-  }
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  background: transparent;
 `;
 
 /* ==========================================
@@ -152,12 +151,12 @@ const SpecialityCard = styled.article<{
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-width: 50%;
+  min-width: 0;
   background: ${COLORS.Carte};
   border: 1px solid ${COLORS.Bordure};
   border-radius: 15px;
   box-shadow: 0 4px 12px rgba(31, 64, 104, 0.08);
-  margin: 15px;
+  margin: 0;
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;

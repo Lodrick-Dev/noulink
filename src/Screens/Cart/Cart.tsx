@@ -18,10 +18,14 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import { useOrder } from "../../Context/OrderContext";
 import { useAccount } from "../../Context/AccountContext";
+import { REGION_OPTIONS } from "../../Home/LandingPageV2/territories";
 
 type OrderItem = {
   restaurantId: string;
   restaurantName: string;
+  restaurantVille: string;
+  restaurantTerritoire: string;
+  canOrderFromCustomerLocation: boolean;
   deliveryAvailable: boolean;
   specialityId: string;
   name: string;
@@ -107,7 +111,7 @@ export const Cart = () => {
     if (token) {
       getCartItems();
     }
-  }, [cartItems, token]);
+  }, [cartItems, token, account?.ville, account?.territoire]);
 
   const handleRemoveItem = (specialityId: string, restaurantId: string) => {
     removeFromCart(specialityId, restaurantId);
@@ -119,6 +123,9 @@ export const Cart = () => {
       {
         restaurantId: string;
         restaurantName: string;
+        restaurantVille: string;
+        restaurantTerritoire: string;
+        canOrderFromCustomerLocation: boolean;
         deliveryAvailable: boolean;
         items: OrderItem[];
       }
@@ -133,6 +140,9 @@ export const Cart = () => {
         grouped.set(item.restaurantId, {
           restaurantId: item.restaurantId,
           restaurantName: item.restaurantName,
+          restaurantVille: item.restaurantVille,
+          restaurantTerritoire: item.restaurantTerritoire,
+          canOrderFromCustomerLocation: item.canOrderFromCustomerLocation,
           deliveryAvailable: item.deliveryAvailable,
           items: [item],
         });
@@ -141,6 +151,10 @@ export const Cart = () => {
 
     return Array.from(grouped.values());
   }, [orderItems]);
+
+  const hasLocationMismatch = restaurants.some(
+    (restaurant) => !restaurant.canOrderFromCustomerLocation,
+  );
 
   /**
    * Total général de la commande.
@@ -200,6 +214,13 @@ export const Cart = () => {
     if (!hasValidDeliveryOptions()) {
       setError("Veuillez choisir un mode de réception pour chaque restaurant.");
 
+      return;
+    }
+
+    if (hasLocationMismatch) {
+      setError(
+        "Les commandes sont limitées aux restaurants de la même ville et du même territoire que votre profil. Modifiez votre adresse dans le dashboard ou retirez les restaurants hors-zone du panier.",
+      );
       return;
     }
 
@@ -297,6 +318,19 @@ export const Cart = () => {
               <RestaurantCard key={restaurant.restaurantId}>
                 <RestaurantHeader>
                   <RestaurantName>{restaurant.restaurantName}</RestaurantName>
+                  <RestaurantCity>
+                    Ville : {restaurant.restaurantVille || "non renseignée"} ·{" "}
+                    {REGION_OPTIONS.find(
+                      ({ code }) => code === restaurant.restaurantTerritoire,
+                    )?.name ?? "territoire non renseigné"}
+                  </RestaurantCity>
+                            {!restaurant.canOrderFromCustomerLocation && (
+                    <CityMismatch role="alert">
+                                {account?.ville && account?.territoire
+                                  ? "Ce restaurant ne correspond pas à la ville et au territoire de votre profil."
+                                  : "Renseignez votre ville et votre territoire dans votre profil client pour commander."}
+                    </CityMismatch>
+                  )}
                 </RestaurantHeader>
 
                 <RestaurantProducts>
@@ -489,7 +523,7 @@ export const Cart = () => {
           <SendButton
             type="button"
             onClick={handleSendOrder}
-            disabled={sending}
+            disabled={sending || hasLocationMismatch}
           >
             <Check size={19} />
 
@@ -566,6 +600,18 @@ const RestaurantName = styled.h2`
   margin: 0;
   color: ${COLORS.white};
   font-size: 1.1em;
+`;
+
+const RestaurantCity = styled.p`
+  margin: 4px 0 0;
+  color: ${COLORS.white};
+  font-size: 0.82em;
+`;
+
+const CityMismatch = styled.p`
+  margin: 7px 0 0;
+  color: #ffe0e0;
+  font-size: 0.82em;
 `;
 
 const RestaurantProducts = styled.div`

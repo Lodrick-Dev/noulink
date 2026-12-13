@@ -4,7 +4,7 @@ import styled from "styled-components";
 import type { TypeDocProps, TypeSpecialities } from "./ListesHome";
 import { capitalizeFirstLetter } from "../utils/fonctions";
 import COLORS from "../../Styles/Styles";
-import { OctagonX } from "lucide-react";
+import { X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MdPhoneIphone } from "react-icons/md";
 import { RiWhatsappLine } from "react-icons/ri";
@@ -26,6 +26,7 @@ export type TypeDocPropsResto = {
   deliveryAvailable?: boolean;
   setGetOne: React.Dispatch<React.SetStateAction<TypeDocProps | null>>;
   specialities?: TypeSpecialities[];
+  variant?: "home" | "dashboard";
 };
 export type CartItem = {
   idrestaurant: string;
@@ -47,6 +48,7 @@ const Resto = ({
   deliveryAvailable,
   setGetOne,
   specialities,
+  variant = "dashboard",
 }: TypeDocPropsResto) => {
   const actuPage = useLocation();
   const navigate = useNavigate();
@@ -103,43 +105,78 @@ const Resto = ({
     );
   };
   return (
-    <StyledResto>
+    <StyledResto className={variant === "home" ? "home-detail" : undefined}>
       <Slide direction="left" className="div-anim" triggerOnce>
         <em>Dites que vous venez de Nou Link</em>
         <div className="cards-profil">
-          <img src={profil ? profil : "/assets/logo.png"} alt="img-profil" />
+          <img
+            src={profil || "/assets/logo.png"}
+            alt={pseudo ? `Profil de ${pseudo}` : "Profil du restaurant"}
+          />
           <div className="infos-compte">
             <strong>{pseudo}</strong>
             <p className="lieu-text">📍 {capitalizeFirstLetter(ville)}</p>
             <p className="saveur-text">🌍 {capitalizeFirstLetter(saveur)}</p>
-            <p className="saveur-text">
+            <p
+              className={`saveur-text delivery-status ${
+                deliveryAvailable ? "available" : "unavailable"
+              }`}
+            >
               🚛{" "}
               {deliveryAvailable
                 ? "Livraison disponible"
                 : "Livraison non disponible"}
             </p>
-            <div className="info-description">
-              <p>Info : {description}</p>
-            </div>
-            <div className="contact">
-              <MdPhoneIphone
-                className="i-contact"
-                onClick={() => handleTel(whatsapp ? whatsapp : "")}
-              />
-              <RiWhatsappLine
-                className="i-contact"
-                onClick={() => handleWhatsapp(whatsapp ? whatsapp : "")}
-              />
-              <GrInstagram
-                className="i-contact"
-                onClick={() => handleInstagram(instagram ? instagram : "")}
-              />
-              <PiSnapchatLogoBold
-                className="i-contact"
-                onClick={() => handleSnapchat(snapchat ? snapchat : "")}
-              />
-            </div>
-            {!specialities && (
+            {description?.trim() && (
+              <div className="info-description">
+                <p>{description}</p>
+              </div>
+            )}
+            {(whatsapp || instagram || snapchat) && (
+              <div className="contact">
+                {whatsapp && (
+                  <>
+                    <button
+                      type="button"
+                      className="i-contact contact-phone"
+                      aria-label="Appeler le restaurant"
+                      onClick={() => handleTel(whatsapp)}
+                    >
+                      <MdPhoneIphone aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="i-contact social-whatsapp"
+                      aria-label="Contacter sur WhatsApp"
+                      onClick={() => handleWhatsapp(whatsapp)}
+                    >
+                      <RiWhatsappLine aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+                {instagram && (
+                  <button
+                    type="button"
+                    className="i-contact social-instagram"
+                    aria-label="Ouvrir Instagram"
+                    onClick={() => handleInstagram(instagram)}
+                  >
+                    <GrInstagram aria-hidden="true" />
+                  </button>
+                )}
+                {snapchat && (
+                  <button
+                    type="button"
+                    className="i-contact social-snapchat"
+                    aria-label="Ouvrir Snapchat"
+                    onClick={() => handleSnapchat(snapchat)}
+                  >
+                    <PiSnapchatLogoBold aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
+            {!specialities && speciality && speciality.length > 0 && (
               <div className="specialities">
                 <span className="title">
                   Spécialité{speciality && speciality.length > 1 ? "s" : ""} (
@@ -167,12 +204,24 @@ const Resto = ({
           {galerie &&
             galerie.length > 0 &&
             galerie.map((img, i) => (
-              <img key={i} src={img} alt="image-galerie-one" />
+              <img
+                key={i}
+                src={img}
+                alt={`${pseudo || "Restaurant"} - photo ${i + 1}`}
+                loading="lazy"
+              />
             ))}
         </div>
       </Slide>
       {actuPage.pathname !== "/dashboard" && (
-        <OctagonX className="i-con" size={40} onClick={() => setGetOne(null)} />
+        <button
+          type="button"
+          className="close-button"
+          aria-label="Fermer la fiche restaurant"
+          onClick={() => setGetOne(null)}
+        >
+          <X size={24} aria-hidden="true" />
+        </button>
       )}
     </StyledResto>
   );
@@ -357,34 +406,33 @@ const StyledResto = styled.div`
       }
     }
   }
-  .i-con {
+  .close-button {
+    display: grid;
+    place-items: center;
     position: absolute;
-    cursor: pointer;
-    right: 5px;
-    top: 0px;
+    z-index: 2;
+    top: 14px;
+    right: 14px;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(238, 108, 77, 0.12);
     color: ${COLORS.red};
-    filter: drop-shadow(2px 2px 3px rgba(244, 79, 79, 0.8));
-    animation:
-      rotateInfinitely 5s linear infinite,
-      pulseGlow 1.5s ease-in-out infinite;
-  }
-  @keyframes rotateInfinitely {
-    0% {
-      transform: rotate(0deg);
+    cursor: pointer;
+    transition:
+      background 160ms ease,
+      transform 160ms ease;
+
+    &:hover {
+      background: rgba(238, 108, 77, 0.2);
+      transform: scale(1.05);
     }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes pulseGlow {
-    0% {
-      filter: drop-shadow(0 0 0 rgba(255, 0, 0, 0.7));
-    }
-    50% {
-      filter: drop-shadow(0 0 10px rgba(255, 0, 0, 1));
-    }
-    100% {
-      filter: drop-shadow(0 0 0 rgba(255, 0, 0, 0.7));
+
+    &:focus-visible {
+      outline: 3px solid ${COLORS.second};
+      outline-offset: 2px;
     }
   }
   @media screen and (max-width: 450px) {
@@ -428,6 +476,278 @@ const StyledResto = styled.div`
           margin: 10px;
           min-width: 80%;
         }
+      }
+    }
+  }
+
+  &.home-detail {
+    box-sizing: border-box;
+    width: min(calc(100% - 32px), 1120px);
+    max-width: 1120px;
+    flex: 1 1 100%;
+    align-items: stretch;
+    margin: 24px auto;
+    padding: 28px;
+    border: 1px solid ${COLORS.Bordure};
+    border-radius: 24px;
+    background: ${COLORS.white};
+    box-shadow: 0 16px 42px rgba(31, 64, 104, 0.14);
+    color: ${COLORS.black};
+
+    em {
+      align-self: flex-start;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(39, 142, 165, 0.12);
+      color: ${COLORS.main};
+      font-size: 0.85rem;
+      font-style: normal;
+      font-weight: 700;
+      white-space: normal;
+      animation: none;
+    }
+
+    .div-anim {
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .cards-profil {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: start;
+      gap: 28px;
+      padding: 0;
+      border-radius: 0;
+
+      > img {
+        width: 100%;
+        min-width: 0;
+        height: 320px;
+        max-height: none;
+        padding: 0;
+        border-radius: 18px;
+        background: ${COLORS.Fond};
+        object-fit: cover;
+      }
+
+      .infos-compte {
+        min-width: 0;
+        gap: 12px;
+        margin: 0;
+
+        strong,
+        p {
+          margin: 0;
+          color: ${COLORS.black};
+        }
+
+        strong {
+          font-size: clamp(1.4rem, 3vw, 2rem);
+          line-height: 1.2;
+          overflow-wrap: anywhere;
+        }
+
+        .lieu-text,
+        .saveur-text {
+          display: flex;
+          width: fit-content;
+          max-width: 100%;
+          align-items: center;
+          gap: 7px;
+          padding: 8px 11px;
+          border: 1px solid ${COLORS.Bordure};
+          border-radius: 12px;
+          background: ${COLORS.Fond};
+          color: ${COLORS.main};
+          line-height: 1.4;
+          overflow-wrap: anywhere;
+        }
+
+        .delivery-status.available {
+          border-color: rgba(33, 191, 115, 0.3);
+          background: rgba(33, 191, 115, 0.1);
+          color: #167747;
+        }
+
+        .delivery-status.unavailable {
+          border-color: rgba(238, 108, 77, 0.3);
+          background: rgba(238, 108, 77, 0.1);
+          color: #a53d2a;
+        }
+
+        .info-description {
+          max-height: none;
+          margin: 0;
+          padding: 16px;
+          border: 1px solid ${COLORS.Bordure};
+          border-radius: 14px;
+          background: ${COLORS.Fond};
+          box-shadow: none;
+          overflow-wrap: anywhere;
+
+          p {
+            line-height: 1.6;
+          }
+        }
+
+        .contact {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: flex-start;
+          gap: 10px;
+          margin: 0;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          box-shadow: none;
+
+          .i-contact {
+            display: grid;
+            width: 46px;
+            height: 46px;
+            place-items: center;
+            margin: 0;
+            padding: 0;
+            border: 1px solid ${COLORS.Bordure};
+            border-radius: 13px;
+            background: ${COLORS.Fond};
+            box-shadow: none;
+            font-size: 1.35rem;
+            color: ${COLORS.main};
+
+            svg {
+              width: 23px;
+              height: 23px;
+              flex-shrink: 0;
+            }
+
+            &:hover {
+              background: ${COLORS.main};
+              color: ${COLORS.white};
+              box-shadow: 0 5px 12px rgba(31, 64, 104, 0.2);
+              transform: translateY(-2px);
+            }
+          }
+
+          .i-contact.contact-phone {
+            color: ${COLORS.main};
+          }
+
+          .i-contact.social-whatsapp {
+            border-color: #b6e5cf;
+            background: #effaf4;
+            color: #128c5a;
+          }
+
+          .i-contact.social-instagram {
+            border-color: #f0c5d9;
+            background: #fff1f7;
+            color: #c13584;
+          }
+
+          .i-contact.social-snapchat {
+            border-color: #f2e16a;
+            background: #fffbd6;
+            color: #222222;
+          }
+        }
+
+        .specialities {
+          max-height: 220px;
+          min-height: 0;
+          margin-top: 0;
+          padding: 14px;
+          border: 1px solid ${COLORS.Bordure};
+          border-radius: 14px;
+          background: ${COLORS.Fond};
+          box-shadow: none;
+
+          .title {
+            color: ${COLORS.main};
+            font-weight: 700;
+          }
+
+          .el {
+            color: ${COLORS.black};
+            border-color: ${COLORS.Bordure};
+          }
+        }
+      }
+    }
+
+    .galerie {
+      width: 100%;
+      max-width: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      justify-content: stretch;
+      align-items: stretch;
+      margin-top: 4px;
+
+      img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        margin: 0;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(31, 64, 104, 0.12);
+        object-fit: cover;
+      }
+    }
+
+    .close-button {
+      top: 18px;
+      right: 18px;
+    }
+  }
+
+  @media screen and (max-width: 760px) {
+    &.home-detail {
+      width: calc(100% - 24px);
+      padding: 20px;
+
+      .cards-profil {
+        grid-template-columns: 1fr;
+        gap: 18px;
+
+        > img {
+          height: auto;
+          aspect-ratio: 16 / 10;
+        }
+      }
+    }
+  }
+
+  @media screen and (max-width: 450px) {
+    &.home-detail {
+      width: calc(100% - 16px);
+      margin: 12px auto;
+      padding: 16px;
+      border-radius: 18px;
+
+      .close-button {
+        top: 12px;
+        right: 12px;
+      }
+
+      .div-anim {
+        gap: 18px;
+      }
+
+      .cards-profil {
+        gap: 14px;
+
+        .infos-compte {
+          gap: 10px;
+        }
+      }
+
+      .galerie {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
   }

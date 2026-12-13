@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import LandingHeader from "./LandingHeader";
+import RegionalPageChoice from "./RegionalPageChoice";
 import LandingHero from "./LandingHero";
 import BusinessBenefitsSection from "./BusinessBenefitsSection";
 import DiscoverSection from "./DiscoverSection";
@@ -15,6 +16,7 @@ import COLORS from "../../Styles/Styles";
 const LandingPage = () => (
   <Page>
     <LandingHeader />
+    <RegionalPageChoice />
     <main>
       <LandingHero />
       <Feedback />

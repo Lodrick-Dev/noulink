@@ -8,16 +8,30 @@ import { Dynamic } from "../../Context/ContextDynamique";
 import axios from "axios";
 import { useAccount } from "../../Context/AccountContext";
 import { capitalizeFirstLetter } from "../utils/fonctions";
+import {
+  getStoredRegionCode,
+  isRegionCode,
+  REGION_OPTIONS,
+  type RegionCode,
+} from "../../Home/LandingPageV2/territories";
 
 export const FormInfoCustomer = () => {
   const [sending, setSending] = useState(false);
   const [pseudo, setPseudo] = useState("");
   const [city, setCity] = useState("");
+  const [territoire, setTerritoire] = useState<RegionCode | "">(
+    getStoredRegionCode(),
+  );
   const [adresse, setAdresse] = useState("");
   const [contact, setContact] = useState("");
   const { token } = Dynamic();
   const { account, getAccount } = useAccount();
   const saveInfo = async () => {
+    if (!city.trim() || !territoire) {
+      toast.error("Renseignez votre ville et votre territoire.");
+      return;
+    }
+
     setSending(true);
     try {
       const res = await axios({
@@ -27,6 +41,7 @@ export const FormInfoCustomer = () => {
         data: {
           pseudo: pseudo,
           ville: city,
+          territoire,
           road: adresse,
           contact,
         },
@@ -80,6 +95,11 @@ export const FormInfoCustomer = () => {
         if (account.ville) {
           setCity(capitalizeFirstLetter(account.ville));
         }
+        setTerritoire(
+          isRegionCode(account.territoire)
+            ? account.territoire
+            : getStoredRegionCode(),
+        );
         if (account.road) {
           setAdresse(capitalizeFirstLetter(account.road));
         }
@@ -88,7 +108,7 @@ export const FormInfoCustomer = () => {
         }
       }
     }
-  }, []);
+  }, [token, account]);
   return (
     <StyledFormInfoCustomer>
       <div className="sous-box">
@@ -107,12 +127,38 @@ export const FormInfoCustomer = () => {
         </div>
 
         <div className="field">
-          <label>Ville</label>
+          <label htmlFor="customer-territory">Territoire pour les commandes</label>
+          <select
+            id="customer-territory"
+            value={territoire}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === "" || isRegionCode(value)) {
+                setTerritoire(value);
+              }
+            }}
+            required
+          >
+            <option value="">Choisir un territoire</option>
+            {REGION_OPTIONS.map(({ code, name }) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="customer-city">Ville pour les commandes</label>
           <input
+            id="customer-city"
             placeholder="Ville"
             value={city ? city : ""}
             onChange={(e) => setCity(e.target.value)}
           />
+          <small className="city-order-rule">
+            Les commandes sont limitées aux restaurants de cette ville et de ce
+            territoire.
+          </small>
         </div>
 
         <div className="field">
@@ -183,7 +229,15 @@ const StyledFormInfoCustomer = styled.div`
         color: ${COLORS.black};
       }
 
-      input {
+      .city-order-rule {
+        margin-top: 7px;
+        color: ${COLORS.TexteSecondaire};
+        font-size: 0.8rem;
+        line-height: 1.4;
+      }
+
+      input,
+      select {
         border: 1px solid ${COLORS.grey};
         border-radius: 10px;
         padding: 14px;

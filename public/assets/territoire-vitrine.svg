@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="860" viewBox="0 0 720 860" fill="none">
+  <defs>
+    <linearGradient id="ocean" x1="70" y1="30" x2="653" y2="830" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#153D4A"/>
+      <stop offset="1" stop-color="#176B71"/>
+    </linearGradient>
+    <linearGradient id="island" x1="99" y1="199" x2="573" y2="712" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#49A879"/>
+      <stop offset="1" stop-color="#1F604F"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="230" y1="352" x2="508" y2="644" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF3"/>
+      <stop offset="1" stop-color="#E9E5D6"/>
+    </linearGradient>
+    <filter id="shadow" x="125" y="292" width="490" height="466" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="20"/>
+      <feGaussianBlur stdDeviation="18"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 0.035 0 0 0 0 0.12 0 0 0 0 0.13 0 0 0 0.3 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <rect width="720" height="860" rx="38" fill="url(#ocean)"/>
+  <circle cx="566" cy="170" r="72" fill="#F4D35E" fill-opacity=".92"/>
+  <circle cx="566" cy="170" r="98" stroke="#FFFDFD" stroke-opacity=".16" stroke-width="2"/>
+  <path d="M88 289C141 218 222 209 296 236C360 258 414 253 468 221C535 182 599 207 646 261C615 320 613 376 653 429C616 491 600 555 624 617C563 673 490 685 423 653C357 622 292 637 230 681C161 662 121 616 120 552C76 502 66 431 104 371C73 345 69 315 88 289Z" fill="url(#island)"/>
+  <path d="M106 378C190 324 268 331 340 365C415 400 503 397 603 345" stroke="#A7E6C7" stroke-opacity=".55" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 15"/>
+  <path d="M124 531C214 481 294 481 367 518C443 557 525 552 613 498" stroke="#A7E6C7" stroke-opacity=".42" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 15"/>
+  <g fill="#123C3E">
+    <path d="M0 281C40 233 70 220 101 207C76 251 69 277 75 318C42 300 20 293 0 293V281Z"/>
+    <path d="M720 282C678 234 646 216 611 205C640 249 648 277 642 320C677 299 697 292 720 293V282Z"/>
+    <path d="M0 390C53 344 93 333 131 329C95 371 80 402 82 443C49 420 24 409 0 404V390Z"/>
+    <path d="M720 390C664 344 625 333 587 329C623 371 638 402 636 443C669 420 694 409 720 404V390Z"/>
+  </g>
+  <g fill="#278C69">
+    <path d="M48 138C88 130 112 139 133 158C97 163 79 174 61 197C58 172 54 155 48 138Z"/>
+    <path d="M672 138C632 130 608 139 587 158C623 163 641 174 659 197C662 172 666 155 672 138Z"/>
+    <path d="M32 498C72 481 99 485 125 498C92 512 76 527 64 554C55 529 45 512 32 498Z"/>
+    <path d="M688 498C648 481 621 485 595 498C628 512 644 527 656 554C665 529 675 512 688 498Z"/>
+  </g>
+  <g filter="url(#shadow)">
+    <ellipse cx="371" cy="521" rx="201" ry="181" fill="#143B40" fill-opacity=".35"/>
+    <ellipse cx="365" cy="493" rx="195" ry="178" fill="url(#plate)"/>
+    <ellipse cx="365" cy="493" rx="159" ry="143" fill="#F4D35E"/>
+    <ellipse cx="365" cy="493" rx="143" ry="127" fill="#FFF8E3"/>
+    <path d="M251 484C272 440 302 427 336 441C354 412 398 418 412 447C447 437 481 463 482 497C483 532 450 556 416 549C392 579 348 575 331 548C294 561 255 535 251 501V484Z" fill="#E8B75A"/>
+    <path d="M276 470C294 448 312 450 326 465C337 480 327 496 309 498C291 499 270 490 276 470Z" fill="#6F9E52"/>
+    <path d="M398 455C421 435 450 447 450 469C449 488 429 498 410 491C393 484 385 468 398 455Z" fill="#EE8050"/>
+    <path d="M292 523C311 503 337 507 343 526C350 545 332 558 313 552C295 548 283 537 292 523Z" fill="#B94736"/>
+    <path d="M376 516C391 494 416 500 421 519C426 537 410 551 392 546C377 543 367 531 376 516Z" fill="#78A85C"/>
+    <path d="M345 467C361 449 386 455 390 474C393 491 378 502 362 496C348 492 337 480 345 467Z" fill="#F1C86D"/>
+    <circle cx="326" cy="471" r="5" fill="#F4D35E"/>
+    <circle cx="430" cy="468" r="5" fill="#F4D35E"/>
+    <circle cx="322" cy="532" r="5" fill="#F4D35E"/>
+    <circle cx="400" cy="527" r="5" fill="#F4D35E"/>
+  </g>
+  <rect x="43" y="46" width="266" height="47" rx="23.5" fill="#FDFDFD" fill-opacity=".12" stroke="#FDFDFD" stroke-opacity=".28"/>
+  <circle cx="69" cy="69" r="7" fill="#F4D35E"/>
+  <text x="88" y="75" fill="#FDFDFD" font-family="Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="1.5">SAVEURS À PARTAGER</text>
+  <rect x="175" y="714" width="370" height="83" rx="20" fill="#FDFDFD" fill-opacity=".96"/>
+  <rect x="195" y="733" width="45" height="45" rx="14" fill="#278EA5" fill-opacity=".13"/>
+  <path d="M207 754H228M210 748H225M212 760H223" stroke="#278EA5" stroke-width="3" stroke-linecap="round"/>
+  <text x="257" y="750" fill="#1F4068" font-family="Arial, sans-serif" font-size="17" font-weight="700">Ta vitrine en ligne</text>
+  <text x="257" y="773" fill="#6B7280" font-family="Arial, sans-serif" font-size="13">Plats · photos · infos · commandes</text>
+</svg>

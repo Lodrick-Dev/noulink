@@ -1,21 +1,27 @@
 import styled from "styled-components";
-import Localisation from "../../../Inscription/Localisation";
 import COLORS from "../../../../Styles/Styles";
 import {
   capitalizeFirstLetter,
   normalizeString,
 } from "../../../utils/fonctions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dynamic } from "../../../../Context/ContextDynamique";
 import { toast } from "react-toastify";
 import type { TypeDocDashboard } from "../../Dashboard";
 import axios from "axios";
 import { supabase } from "../../../utils/supabaseClient";
 import Loading from "../../../Loading/Loading";
+import {
+  getStoredRegionCode,
+  isRegionCode,
+  REGION_OPTIONS,
+  type RegionCode,
+} from "../../../../Home/LandingPageV2/territories";
 type TypeProps = {
   name: string | undefined;
   saveur: string | undefined;
   villebase: string | undefined;
+  territoirebase: string | undefined;
   description: string | undefined;
   id: string;
   setCallA: React.Dispatch<React.SetStateAction<boolean>>;
@@ -25,16 +31,32 @@ const FormGlobale = ({
   name,
   saveur,
   villebase,
+  territoirebase,
   description,
   id,
   setCallA,
   setRestaurant,
 }: TypeProps) => {
-  const { ville, token } = Dynamic();
+  const { token } = Dynamic();
   const [updating, setUpdating] = useState(false);
   const [updatePseudo, setUpdatePseudo] = useState("");
   const [updateSaveur, setUpdateSaveur] = useState("");
+  const [updateVille, setUpdateVille] = useState(villebase ?? "");
+  const [updateTerritoire, setUpdateTerritoire] = useState<RegionCode | "">(
+    isRegionCode(territoirebase)
+      ? territoirebase
+      : getStoredRegionCode(),
+  );
   const [updateDescription, setUpdateDescription] = useState("");
+
+  useEffect(() => {
+    setUpdateVille(villebase ?? "");
+    setUpdateTerritoire(
+      isRegionCode(territoirebase)
+        ? territoirebase
+        : getStoredRegionCode(),
+    );
+  }, [villebase, territoirebase]);
 
   //before we save pseudo to supabase:
   const updatePseudoSupaBase = async () => {
@@ -59,20 +81,30 @@ const FormGlobale = ({
     const currentPseudo = updatePseudo.trim() || basePseudo;
     const currentSaveur = updateSaveur.trim() || baseSaveur;
     const currentDescription = updateDescription.trim() || baseDescription;
-    const currentVille = normalizeString(ville);
+    const currentVille = normalizeString(updateVille);
+    const baseTerritoire = isRegionCode(territoirebase)
+      ? territoirebase
+      : "";
+
+    if (!currentVille || !updateTerritoire) {
+      setUpdating(false);
+      return toast.error("Renseignez la ville et le territoire du restaurant.");
+    }
 
     // 3. Comparaison réelle
     const hasChangedPseudo = currentPseudo !== basePseudo;
     const hasChangedSaveur = currentSaveur !== baseSaveur;
     const hasChangedDescription = currentDescription !== baseDescription;
     const hasChangedVille = currentVille !== baseVille;
+    const hasChangedTerritoire = updateTerritoire !== baseTerritoire;
 
     // 4. Si aucun champ n’a changé
     if (
       !hasChangedPseudo &&
       !hasChangedSaveur &&
       !hasChangedDescription &&
-      !hasChangedVille
+      !hasChangedVille &&
+      !hasChangedTerritoire
     ) {
       setUpdating(false);
       return toast.info("Aucune modification n’a été apportée.");
@@ -85,6 +117,7 @@ const FormGlobale = ({
       saveur: currentSaveur,
       description: currentDescription,
       ville: currentVille,
+      territoire: updateTerritoire,
     };
     try {
       const res = await axios({
@@ -128,7 +161,38 @@ const FormGlobale = ({
           defaultValue={updatePseudo ? updatePseudo : name}
           onChange={(e) => setUpdatePseudo(e.target.value)}
         />
-        <Localisation />
+        <div className="box-saveur">
+          <label htmlFor="restaurant-city">Ville de l’activité* :</label>
+          <input
+            id="restaurant-city"
+            type="text"
+            value={updateVille}
+            onChange={(event) => setUpdateVille(event.target.value)}
+            placeholder="Ex. Cayenne, Pointe-à-Pitre"
+            required
+          />
+        </div>
+        <div className="box-saveur">
+          <label htmlFor="restaurant-territory">Territoire de l’activité* :</label>
+          <select
+            id="restaurant-territory"
+            value={updateTerritoire}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === "" || isRegionCode(value)) {
+                setUpdateTerritoire(value);
+              }
+            }}
+            required
+          >
+            <option value="">Choisir un territoire</option>
+            {REGION_OPTIONS.map(({ code, name }) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="box-saveur">
           <label htmlFor="saveur">Saveurs de* : </label>
           <select
