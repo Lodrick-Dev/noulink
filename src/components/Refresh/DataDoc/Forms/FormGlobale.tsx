@@ -6,6 +6,7 @@ import {
 } from "../../../utils/fonctions";
 import { useEffect, useState } from "react";
 import { Dynamic } from "../../../../Context/ContextDynamique";
+import { useAccount } from "../../../../Context/AccountContext";
 import { toast } from "react-toastify";
 import type { TypeDocDashboard } from "../../Dashboard";
 import axios from "axios";
@@ -38,6 +39,7 @@ const FormGlobale = ({
   setRestaurant,
 }: TypeProps) => {
   const { token } = Dynamic();
+  const { updateAccount } = useAccount();
   const [updating, setUpdating] = useState(false);
   const [updatePseudo, setUpdatePseudo] = useState("");
   const [updateSaveur, setUpdateSaveur] = useState("");
@@ -136,6 +138,7 @@ const FormGlobale = ({
           if (res.data.succes) {
             setUpdating(false);
             setRestaurant(res.data.doc);
+            updateAccount(res.data.doc);
             return toast.success(res.data.succes);
           }
         }

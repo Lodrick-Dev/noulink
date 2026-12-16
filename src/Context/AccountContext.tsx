@@ -9,6 +9,7 @@ import axios from "axios";
 import { Dynamic } from "./ContextDynamique";
 export type TypeAccount = {
   account: any;
+  updateAccount: (account: any) => void;
   accountType: "restaurant" | "customer" | null;
   getAccount: () => Promise<void>;
   loadingAccount: boolean;
@@ -26,6 +27,7 @@ export const AccountContextProvider = ({
     "restaurant" | "customer" | null
   >(null);
   const { token } = Dynamic();
+  const updateAccount = (nextAccount: any) => setAccount(nextAccount);
   const getAccount = async () => {
     if (!token) return;
     setLoadingAccount(true);
@@ -53,7 +55,13 @@ export const AccountContextProvider = ({
   }, [token]);
   return (
     <AccountContext.Provider
-      value={{ account, accountType, getAccount, loadingAccount }}
+      value={{
+        account,
+        updateAccount,
+        accountType,
+        getAccount,
+        loadingAccount,
+      }}
     >
       {children}
     </AccountContext.Provider>

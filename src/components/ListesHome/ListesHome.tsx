@@ -1,11 +1,11 @@
 import styled from "styled-components";
 import One from "./One";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { Dynamic } from "../../Context/ContextDynamique";
 import COLORS from "../../Styles/Styles";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Resto from "./Resto";
 import LoadingBlue from "../Loading/LoadingBlue";
 import { FormClient } from "../Refresh/DataDoc/Forms/FormClient";
@@ -51,9 +51,12 @@ const ListesHome = ({
   const [getOne, setGetOne] = useState<TypeDocProps | null>(null);
   const [loading, setLoading] = useState(true);
   const [formClient, setFormClient] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const restaurantsSectionRef = useRef<HTMLDivElement>(null);
 
   const nav = useNavigate();
   const { ville } = Dynamic();
+  const sharedRestaurantId = searchParams.get("restaurant");
   const visibleRestaurants = restaurants?.slice(0, MAX_GUEST_RESTAURANTS);
   // const [ville, setVille] = useState(""); // facultatif
   // const [saveur, setSaveur] = useState(""); // facultatif
@@ -62,21 +65,42 @@ const ListesHome = ({
     const city = ville.trim();
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        saveur: saveur.trim().toLowerCase(),
-      });
-      if (city) {
-        params.set("ville", city.toLowerCase());
-        params.set("rayon", String(radiusKm));
+      const params = new URLSearchParams();
+      if (!sharedRestaurantId) {
+        params.set("saveur", saveur.trim().toLowerCase());
+        if (city) {
+          params.set("ville", city.toLowerCase());
+          params.set("rayon", String(radiusKm));
+        }
       }
+      const query = params.toString();
       const res = await axios({
         method: "get",
-        url: `${import.meta.env.VITE_APP_API}restaurant/all?${params.toString()}`,
+        url: `${import.meta.env.VITE_APP_API}restaurant/all${query ? `?${query}` : ""}`,
         withCredentials: true,
         signal,
       });
       if (Array.isArray(res.data)) {
         setRestaurant(res.data);
+        if (sharedRestaurantId) {
+          const sharedRestaurant = res.data.find(
+            (restaurant: TypeDocProps) =>
+              restaurant._id === sharedRestaurantId,
+          );
+          if (sharedRestaurant) {
+            setGetOne(sharedRestaurant);
+          } else {
+            toast.info("Ce restaurant n’est plus disponible.");
+            setSearchParams(
+              (currentParams) => {
+                const nextParams = new URLSearchParams(currentParams);
+                nextParams.delete("restaurant");
+                return nextParams;
+              },
+              { replace: true },
+            );
+          }
+        }
       }
     } catch (error: unknown) {
       if (axios.isCancel(error)) {
@@ -119,7 +143,56 @@ const ListesHome = ({
     }
 
     return () => controller.abort();
-  }, [ville, saveur, radiusKm]);
+  }, [ville, saveur, radiusKm, sharedRestaurantId]);
+
+  useEffect(() => {
+    if (sharedRestaurantId && getOne?._id === sharedRestaurantId) {
+      restaurantsSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [getOne, sharedRestaurantId]);
+
+  const shareRestaurant = async (id: string, name: string) => {
+    const shareUrl = new URL("/home", window.location.origin);
+    shareUrl.searchParams.set("restaurant", id);
+    const url = shareUrl.toString();
+    const shareData = {
+      title: `${name} - Nou Link`,
+      text: `Découvrez ${name} sur Nou Link.`,
+      url,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        return;
+      }
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        toast.success("Lien du restaurant copié.");
+        return;
+      }
+      window.prompt("Copiez ce lien pour le partager :", url);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      console.error("Erreur lors du partage du restaurant :", error);
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+          toast.success("Lien du restaurant copié.");
+        } else {
+          window.prompt("Copiez ce lien pour le partager :", url);
+        }
+      } catch (copyError) {
+        console.error("Impossible de copier le lien du restaurant :", copyError);
+        toast.error("Impossible de partager le lien du restaurant.");
+      }
+    }
+  };
   return (
     <StyledListesHome>
       {loading ? (
@@ -149,7 +222,7 @@ const ListesHome = ({
             </div>
           )}
           {formClient && <FormClient />}
-          <div className="list-one">
+          <div className="list-one" ref={restaurantsSectionRef}>
             {getOne && (
               <Resto
                 variant="home"
@@ -180,8 +253,10 @@ const ListesHome = ({
                   saveur={resto.saveur}
                   localisation={resto.ville}
                   distanceKm={resto.distanceKm}
+                  deliveryAvailable={resto.deliveryAvailable}
                   id={resto._id}
                   actionClick={getOneById}
+                  actionShare={shareRestaurant}
                 />
               ))}
             {restaurants?.length === 0 && !getOne && (
@@ -259,6 +334,7 @@ const StyledListesHome = styled.section`
     }
   }
   .list-one {
+    scroll-margin-top: 24px;
     display: flex;
     justify-content: center;
     align-items: stretch;

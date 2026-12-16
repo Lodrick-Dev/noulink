@@ -104,6 +104,22 @@ const Resto = ({
       "noopener,noreferrer",
     );
   };
+  const handleClose = () => {
+    setGetOne(null);
+    const searchParams = new URLSearchParams(actuPage.search);
+    if (!searchParams.has("restaurant")) return;
+
+    searchParams.delete("restaurant");
+    const search = searchParams.toString();
+    navigate(
+      {
+        pathname: actuPage.pathname,
+        search: search ? `?${search}` : "",
+        hash: actuPage.hash,
+      },
+      { replace: true },
+    );
+  };
   return (
     <StyledResto className={variant === "home" ? "home-detail" : undefined}>
       <Slide direction="left" className="div-anim" triggerOnce>
@@ -218,7 +234,7 @@ const Resto = ({
           type="button"
           className="close-button"
           aria-label="Fermer la fiche restaurant"
-          onClick={() => setGetOne(null)}
+          onClick={handleClose}
         >
           <X size={24} aria-hidden="true" />
         </button>
