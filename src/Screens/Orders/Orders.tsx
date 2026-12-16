@@ -7,6 +7,7 @@ import { useOrder, type Order } from "../../Context/OrderContext";
 import { OrderStats } from "./OrderStats";
 import { OrderFilters } from "./OrderFilters";
 import { OrderCard } from "./OrderCard";
+import SellerWorkspace from "../../components/Refresh/SellerWorkspace";
 export const Orders = () => {
   const { orders, loadingOrders, orderError, refreshSellerOrders } = useOrder();
 
@@ -24,29 +25,23 @@ export const Orders = () => {
 
   if (loadingOrders && orders.length === 0) {
     return (
-      <StyledOrders>
+      <SellerWorkspace
+        title="Commandes reçues"
+        description="Suivez et gérez les commandes envoyées par vos clients."
+      >
         <LoadingContainer>
           <RefreshCw className="spin" size={32} />
           <p>Chargement des commandes...</p>
         </LoadingContainer>
-      </StyledOrders>
+      </SellerWorkspace>
     );
   }
 
   return (
-    <StyledOrders>
-      <PageHeader>
-        <div>
-          <PageTitle>
-            <ShoppingBag size={30} />
-            Commandes reçues
-          </PageTitle>
-
-          <PageSubtitle>
-            Gérez les commandes envoyées par vos clients.
-          </PageSubtitle>
-        </div>
-
+    <SellerWorkspace
+      title="Commandes reçues"
+      description="Suivez et gérez les commandes envoyées par vos clients."
+      actions={
         <RefreshButton
           type="button"
           onClick={refreshSellerOrders}
@@ -55,87 +50,59 @@ export const Orders = () => {
           <RefreshCw size={18} className={loadingOrders ? "spin" : ""} />
           Actualiser
         </RefreshButton>
-      </PageHeader>
+      }
+    >
+      <StyledOrders>
+        <OrderStats
+          orders={orders}
+          selectedStatus={selectedStatus}
+          onSelectStatus={setSelectedStatus}
+        />
 
-      <OrderStats
-        orders={orders}
-        selectedStatus={selectedStatus}
-        onSelectStatus={setSelectedStatus}
-      />
+        <OrderFilters
+          selectedStatus={selectedStatus}
+          onSelectStatus={setSelectedStatus}
+        />
 
-      <OrderFilters
-        selectedStatus={selectedStatus}
-        onSelectStatus={setSelectedStatus}
-      />
+        {orderError && (
+          <ErrorMessage>
+            <XCircle size={20} />
+            <span>{orderError}</span>
+          </ErrorMessage>
+        )}
 
-      {orderError && (
-        <ErrorMessage>
-          <XCircle size={20} />
-          <span>{orderError}</span>
-        </ErrorMessage>
-      )}
+        {filteredOrders.length === 0 ? (
+          <EmptyState>
+            <ShoppingBag size={50} />
 
-      {filteredOrders.length === 0 ? (
-        <EmptyState>
-          <ShoppingBag size={50} />
+            <h2>
+              {selectedStatus === "all"
+                ? "Aucune commande"
+                : "Aucune commande dans cette catégorie"}
+            </h2>
 
-          <h2>
-            {selectedStatus === "all"
-              ? "Aucune commande"
-              : "Aucune commande dans cette catégorie"}
-          </h2>
-
-          <p>
-            {selectedStatus === "all"
-              ? "Les nouvelles commandes de vos clients apparaîtront ici."
-              : "Aucune commande ne correspond à ce statut."}
-          </p>
-        </EmptyState>
-      ) : (
-        <OrdersList>
-          {filteredOrders.map((order) => (
-            <OrderCard key={order._id} order={order} />
-          ))}
-        </OrdersList>
-      )}
-    </StyledOrders>
+            <p>
+              {selectedStatus === "all"
+                ? "Les nouvelles commandes de vos clients apparaîtront ici."
+                : "Aucune commande ne correspond à ce statut."}
+            </p>
+          </EmptyState>
+        ) : (
+          <OrdersList>
+            {filteredOrders.map((order) => (
+              <OrderCard key={order._id} order={order} />
+            ))}
+          </OrdersList>
+        )}
+      </StyledOrders>
+    </SellerWorkspace>
   );
 };
 
 const StyledOrders = styled.main`
-  width: 90%;
-  max-width: 1200px;
-  margin: 30px auto;
-  padding-bottom: 50px;
-`;
-
-const PageHeader = styled.header`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 30px;
-
-  @media screen and (max-width: 600px) {
-    flex-direction: column;
-    align-items: stretch;
-  }
-`;
-
-const PageTitle = styled.h1`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  margin: 0 0 8px;
-
-  color: ${COLORS.Texte};
-  font-size: 1.8rem;
-`;
-
-const PageSubtitle = styled.p`
-  margin: 0;
-  color: ${COLORS.TexteSecondaire};
+  width: 100%;
+  margin: 0 auto;
+  padding-bottom: 20px;
 `;
 
 const RefreshButton = styled.button`
@@ -179,10 +146,7 @@ const OrdersList = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;
-  height: 140vh;
-  overflow-y: scroll;
   padding-bottom: 50px;
-  border-bottom: 1px solid ${COLORS.Bordure};
 `;
 
 const EmptyState = styled.div`

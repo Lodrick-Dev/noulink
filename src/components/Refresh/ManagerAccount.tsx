@@ -102,56 +102,72 @@ const ManagerAccount = () => {
   };
   return (
     <StyledManagerAccount>
-      <span className="delete-btn-compte" onClick={() => deleteAccount()}>
-        {loading ? <Loading /> : " Supprimer mon compte"}
-      </span>
-      <span className="logout" onClick={() => handleLogout()}>
+      <button
+        type="button"
+        className="delete-btn-compte"
+        onClick={deleteAccount}
+        disabled={loading}
+      >
+        {loading ? <Loading /> : "Supprimer mon compte"}
+      </button>
+      <button type="button" className="logout" onClick={handleLogout}>
         Déconnexion
-      </span>
+      </button>
     </StyledManagerAccount>
   );
 };
-
 export default ManagerAccount;
 const StyledManagerAccount = styled.div`
-  margin: 20px 0px 0px 0px;
-  padding: 10px;
-  font-size: 0.7em;
-  color: aliceblue;
-  border-radius: 10px;
+  margin: 0;
+  padding: 14px 0 0;
   display: flex;
   flex-wrap: wrap;
-  border-top: solid 1px ${COLORS.grey};
-  .delete-btn-compte {
-    background: ${COLORS.red};
+  gap: 10px;
+  border-top: 1px solid ${COLORS.Bordure};
+
+  button {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 9px;
+    color: ${COLORS.white};
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
     cursor: pointer;
-    margin-right: 25px;
-    font-weight: bold;
-    padding: 5px 25px;
-    border-radius: 5px;
-  }
-  .logout {
-    padding: 5px 25px;
-    border-radius: 5px;
-    cursor: pointer;
-    background: ${COLORS.main};
-    margin-left: 25px;
-    font-weight: bold;
-  }
-  @media screen and (max-width: 450px) {
-    /* flex-direction: column; */
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    .delete-btn-compte {
-      display: block;
-      width: auto;
-      margin-right: 0px;
-      margin-top: 15px;
+    transition:
+      transform 150ms ease,
+      opacity 150ms ease;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
     }
-    .logout {
-      margin-bottom: 15px;
-      display: flex;
-      margin-left: 0px;
+
+    &:focus-visible {
+      outline: 3px solid ${COLORS.yellow};
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .delete-btn-compte {
+    background: ${COLORS.Inactif};
+  }
+
+  .logout {
+    background: ${COLORS.main};
+  }
+
+  @media screen and (max-width: 480px) {
+    button {
+      width: 100%;
     }
   }
 `;

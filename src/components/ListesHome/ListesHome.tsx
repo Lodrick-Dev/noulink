@@ -9,7 +9,6 @@ import { useNavigate } from "react-router-dom";
 import Resto from "./Resto";
 import LoadingBlue from "../Loading/LoadingBlue";
 import { FormClient } from "../Refresh/DataDoc/Forms/FormClient";
-import type { RegionCode } from "../../Home/LandingPageV2/territories";
 
 const MAX_GUEST_RESTAURANTS = 30;
 
@@ -37,13 +36,16 @@ export type TypeDocProps = {
   whatsapp?: string;
   instagram?: string;
   snapchat?: string;
+  distanceKm?: number;
 };
 const ListesHome = ({
   saveur,
-  territoire,
+  radiusKm,
+  setRadiusKm,
 }: {
   saveur: string;
-  territoire: RegionCode | "";
+  radiusKm: number;
+  setRadiusKm: React.Dispatch<React.SetStateAction<number>>;
 }) => {
   const [restaurants, setRestaurant] = useState<TypeDocProps[] | null>(null);
   const [getOne, setGetOne] = useState<TypeDocProps | null>(null);
@@ -56,44 +58,42 @@ const ListesHome = ({
   // const [ville, setVille] = useState(""); // facultatif
   // const [saveur, setSaveur] = useState(""); // facultatif
 
-  const fetchRestaurants = async () => {
+  const fetchRestaurants = async (signal: AbortSignal) => {
     const city = ville.trim();
-    if (!territoire && city) {
-      setRestaurant([]);
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
     try {
       const params = new URLSearchParams({
         saveur: saveur.trim().toLowerCase(),
       });
-      if (territoire) {
-        params.set("territoire", territoire);
-      }
       if (city) {
         params.set("ville", city.toLowerCase());
+        params.set("rayon", String(radiusKm));
       }
       const res = await axios({
         method: "get",
         url: `${import.meta.env.VITE_APP_API}restaurant/all?${params.toString()}`,
         withCredentials: true,
+        signal,
       });
-      if (res.data) {
+      if (Array.isArray(res.data)) {
         setRestaurant(res.data);
       }
     } catch (error: unknown) {
+      if (axios.isCancel(error)) {
+        return;
+      }
+
       console.log(error);
 
       console.error("Erreur lors de la récupération des restaurants :", error);
-      if (axios.isAxiosError(error) && error.response?.status === 404) {
-        setRestaurant([]);
-      } else {
+      setRestaurant([]);
+      if (!(axios.isAxiosError(error) && error.response?.status === 404)) {
         toast.error("Oups, une erreur !");
       }
     } finally {
-      setLoading(false); // fin du chargement
+      if (!signal.aborted) {
+        setLoading(false);
+      }
     }
   };
 
@@ -112,23 +112,20 @@ const ListesHome = ({
   };
 
   useEffect(() => {
-    fetchRestaurants();
+    const controller = new AbortController();
+    void fetchRestaurants(controller.signal);
     if (getOne) {
       setGetOne(null);
     }
-  }, [ville, saveur, territoire]);
+
+    return () => controller.abort();
+  }, [ville, saveur, radiusKm]);
   return (
     <StyledListesHome>
       {loading ? (
         <div className="loading-blue">
           <LoadingBlue />
         </div>
-      ) : !territoire && ville.trim() ? (
-        <p className="select-city">
-          {ville.trim()
-            ? `Choisis le territoire de ${ville} pour afficher les restaurants correspondants.`
-            : "Saisis ta ville, puis choisis ton territoire pour découvrir les restaurants à proximité."}
-        </p>
       ) : (
         <>
           {!getOne && (
@@ -136,10 +133,8 @@ const ListesHome = ({
               {" "}
               <span className="legend-text">
                 {ville.trim()
-                  ? `Restaurants à ${ville}`
-                  : territoire
-                    ? "Restaurants du territoire"
-                    : "Restaurants à découvrir"}
+                  ? `Vendeurs à proximité de ${ville} (${radiusKm} km)`
+                  : "Restaurants à découvrir"}
               </span>{" "}
               <button
                 className="not-found"
@@ -148,10 +143,8 @@ const ListesHome = ({
                 {formClient
                   ? "Fermer"
                   : ville.trim()
-                    ? "Pas de vendeur dans ta ville ?"
-                    : territoire
-                      ? "Pas de vendeur dans ce territoire ?"
-                      : "Pas encore de restaurant ?"}
+                    ? "Pas de vendeur à proximité ?"
+                    : "Pas encore de restaurant ?"}
               </button>{" "}
             </div>
           )}
@@ -186,16 +179,28 @@ const ListesHome = ({
                   name={resto.pseudo}
                   saveur={resto.saveur}
                   localisation={resto.ville}
+                  distanceKm={resto.distanceKm}
                   id={resto._id}
                   actionClick={getOneById}
                 />
               ))}
             {restaurants?.length === 0 && !getOne && (
-              <p className="empty-restaurants">
-                {territoire
-                  ? `Aucun restaurant ne correspond à cette recherche. Les établissements doivent renseigner leur territoire pour apparaître ici.`
-                  : "Aucun restaurant à afficher pour le moment."}
-              </p>
+              <div className="empty-restaurants">
+                {ville.trim() && radiusKm < 50 && (
+                  <button
+                    type="button"
+                    className="expand-radius"
+                    onClick={() => setRadiusKm(50)}
+                  >
+                    Élargir à 50 km
+                  </button>
+                )}
+                <p>
+                  {ville.trim()
+                    ? `Aucun vendeur trouvé dans un rayon de ${radiusKm} km autour de ${ville}.`
+                    : "Aucun restaurant à afficher pour le moment."}
+                </p>
+              </div>
             )}
             {restaurants && restaurants.length < 0 && !getOne && (
               <button onClick={() => nav("/inscription")}>Commencer</button>
@@ -283,6 +288,20 @@ const StyledListesHome = styled.section`
       padding: 20px;
       color: ${COLORS.TexteSecondaire};
       text-align: center;
+
+      p {
+        margin: 12px 0 0;
+      }
+    }
+    .expand-radius {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 999px;
+      background: ${COLORS.green};
+      color: ${COLORS.white};
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
     }
     > button:not(.restaurant-card):hover {
       transition: 1s;
@@ -293,7 +312,9 @@ const StyledListesHome = styled.section`
   @media screen and (max-width: 450px) {
     padding: 10px 5px;
     .list-one {
-      padding: 0px;
+      box-sizing: border-box;
+      width: 100%;
+      padding: 4px 12px 12px;
       flex-direction: column;
       align-items: center;
       gap: 14px;

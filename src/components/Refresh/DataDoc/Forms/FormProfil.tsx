@@ -151,45 +151,53 @@ const FormProfil = ({
           onChange={handleFileChange}
         />
       )}
-      <span onClick={() => handleChangeProfil()}>profil</span>
+      <span onClick={() => handleChangeProfil()}>Modifier la photo</span>
     </StyledFormProfil>
   );
 };
 
 export default FormProfil;
 const StyledFormProfil = styled.div`
-  width: 30%;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: ${COLORS.second};
-  border-radius: 10px;
-  margin: 10px 0px;
-  min-height: 200px;
+
   .red {
     color: ${COLORS.red};
     cursor: pointer;
   }
+
   img {
-    width: 30%;
-    border-radius: 10px;
-    padding: 5px;
+    width: 112px;
+    height: 112px;
+    box-sizing: border-box;
+    object-fit: cover;
+    border: 1px solid ${COLORS.Bordure};
+    border-radius: 20px;
+    padding: 4px;
     margin: 5px;
     cursor: pointer;
-    background: ${COLORS.second};
+    background: ${COLORS.Fond};
   }
+
   .input-file {
-    visibility: hidden;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
   }
+
   span {
-    border-bottom: solid 1px ${COLORS.white};
     cursor: pointer;
-    width: 100%;
-    opacity: 0.5;
-    text-align: center;
-  }
-  @media screen and (max-width: 450px) {
-    width: 80%;
+    padding: 6px 0;
+    color: ${COLORS.main};
+    font-size: 0.82rem;
+    font-weight: 700;
   }
 `;

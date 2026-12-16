@@ -167,100 +167,80 @@ const FormGalerie = ({ galerie, id, setCallA }: TypeProps) => {
 
 export default FormGalerie;
 const StyledFormGalerie = styled.div`
-  background: ${COLORS.main};
-  margin: 10px 0px;
-  border-radius: 10px;
-  width: 55%;
-  display: flex;
-  padding: 20px;
-  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+
   .galerie-box {
-    padding: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    /* background: red; */
+    display: grid;
     width: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    padding: 0;
+
     span {
       display: block;
       width: 100%;
-      text-align: center;
-      text-align: center;
-      color: ${COLORS.yellow};
-      font-size: 1.2em;
+      grid-column: 1 / -1;
+      color: ${COLORS.TexteSecondaire};
+      font-size: 0.8rem;
+      text-align: left;
     }
+
     .imgs-galeries {
-      display: flex;
-      justify-content: center;
-      width: 30%;
-      margin: 10px;
+      width: 100%;
+      aspect-ratio: 1;
       position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+
       .to-loading {
         position: absolute;
-        top: 50%;
-        padding: 0px;
-        right: 50%;
-        transform: translate(50%, -50%);
+        inset: 0;
         background: #191919ba;
         backdrop-filter: blur(5px);
-        height: 100%;
-        width: 100%;
         display: flex;
         justify-content: center;
         align-items: center;
         z-index: 50;
-        border-radius: 10px;
       }
+
       .icon-delete {
         position: absolute;
-        right: 0px;
-        background: ${COLORS.grey};
+        top: 7px;
+        right: 7px;
+        padding: 4px;
+        background: ${COLORS.white};
         border-radius: 50%;
-        padding: 5px;
         z-index: 20;
         cursor: pointer;
         color: ${COLORS.red};
       }
+
       img {
-        box-shadow: 3px 3px 5px #0f0f0f82;
         display: block;
         width: 100%;
-        border-radius: 10px;
-        margin: 10px;
+        height: 100%;
+        border-radius: 12px;
+        object-fit: cover;
       }
     }
+
     .box-i-add {
-      width: 10%;
-      height: 50px;
-      padding: 10px;
+      min-height: 100px;
       display: flex;
       justify-content: center;
       align-items: center;
-      background: ${COLORS.grey};
-      border-radius: 10px;
-      margin-top: 10px;
+      border: 1px dashed ${COLORS.Bordure};
+      border-radius: 12px;
+      background: ${COLORS.Fond};
+
       input {
         display: none;
       }
+
       .icon-add-img {
-        filter: 2px 2px 2px red;
+        color: ${COLORS.main};
         cursor: pointer;
-        filter: drop-shadow(2px 2px 3px rgba(0, 0, 0, 0.8));
-      }
-    }
-  }
-  @media screen and (max-width: 450px) {
-    width: 80%;
-    .imgs-galeries {
-      margin: 5px;
-      min-width: 40%;
-      .icon-delete {
-        padding: 1px !important;
-      }
-    }
-    .galerie-box {
-      .box-i-add {
-        width: 60px;
-        height: 60px;
       }
     }
   }

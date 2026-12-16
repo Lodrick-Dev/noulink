@@ -2,21 +2,24 @@ import styled from "styled-components";
 import { useState } from "react";
 import MainHome from "./MainHome/MainHome";
 import ListesHome from "../components/ListesHome/ListesHome";
-import type { RegionCode } from "./LandingPageV2/territories";
 
 const Home = () => {
   const [saveur, setSaveur] = useState<string>("");
-  const [territoire, setTerritoire] = useState<RegionCode | "">("");
+  const [radiusKm, setRadiusKm] = useState(5);
 
   return (
     <StyledHome>
       <MainHome
         setSaveur={setSaveur}
         saveur={saveur}
-        territoire={territoire}
-        setTerritoire={setTerritoire}
+        radiusKm={radiusKm}
+        setRadiusKm={setRadiusKm}
       />
-      <ListesHome saveur={saveur} territoire={territoire} />
+      <ListesHome
+        saveur={saveur}
+        radiusKm={radiusKm}
+        setRadiusKm={setRadiusKm}
+      />
     </StyledHome>
   );
 };

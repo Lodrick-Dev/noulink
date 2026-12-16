@@ -1,70 +1,41 @@
 import styled from "styled-components";
 import { type FormEvent, useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown, SlidersHorizontal } from "lucide-react";
 import COLORS from "../../Styles/Styles";
 // import BarreSearch from "../../components/BarreSearch/BarreSearch";
 import { Dynamic } from "../../Context/ContextDynamique";
 import SaveurSelector from "./SaveurSelector/SaveurSelector";
-import {
-  type RegionCode,
-  REGION_OPTIONS,
-  clearRegionCookie,
-  writeRegionCookie,
-} from "../LandingPageV2/territories";
-
-const REGION_FLAGS: Record<RegionCode, string> = {
-  other: "🇫🇷",
-  gy: "🇬🇫",
-  gd: "🇬🇵",
-  mt: "🇲🇶",
-  my: "🇾🇹",
-};
 
 export type TypePropsHome = {
   setSaveur: React.Dispatch<React.SetStateAction<string>>;
   saveur: string;
-  territoire: RegionCode | "";
-  setTerritoire: React.Dispatch<React.SetStateAction<RegionCode | "">>;
+  radiusKm: number;
+  setRadiusKm: React.Dispatch<React.SetStateAction<number>>;
 };
 const MainHome = ({
   setSaveur,
   saveur,
-  territoire,
-  setTerritoire,
+  radiusKm,
+  setRadiusKm,
 }: TypePropsHome) => {
   const { setVille, ville, deleteCityCookie } = Dynamic();
   const [manualVille, setManualVille] = useState(ville);
-  const [manualTerritoire, setManualTerritoire] = useState(territoire);
   const [cityValidated, setCityValidated] = useState(false);
   const [villeError, setVilleError] = useState("");
+  const [radiusExpanded, setRadiusExpanded] = useState(false);
 
   useEffect(() => {
     setManualVille(ville);
+    setCityValidated(Boolean(ville.trim()));
+    setRadiusExpanded(false);
   }, [ville]);
-
-  useEffect(() => {
-    setManualTerritoire(territoire);
-  }, [territoire]);
 
   const cancelPositon = () => {
     setManualVille("");
     setCityValidated(false);
+    setRadiusExpanded(false);
     setVille("");
     deleteCityCookie();
-  };
-
-  const clearTerritory = () => {
-    setManualTerritoire("");
-    setTerritoire("");
-    clearRegionCookie();
-  };
-
-  const editCity = () => {
-    setCityValidated(false);
-    setManualTerritoire("");
-    setTerritoire("");
-    clearRegionCookie();
-    setVilleError("");
   };
 
   const validateCity = () => {
@@ -77,27 +48,13 @@ const MainHome = ({
     setManualVille(city);
     setVilleError("");
     setCityValidated(true);
+    setRadiusExpanded(false);
     setVille(city);
-    if (manualTerritoire) {
-      setTerritoire(manualTerritoire);
-      writeRegionCookie(manualTerritoire);
-    }
   };
 
   const submitCity = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     validateCity();
-  };
-
-  const chooseTerritory = (code: RegionCode) => {
-    const city = manualVille.trim();
-    if (!cityValidated || !city) return;
-
-    setManualTerritoire(code);
-    setVilleError("");
-    setTerritoire(code);
-    writeRegionCookie(code);
-    setVille(city);
   };
 
   return (
@@ -131,35 +88,64 @@ const MainHome = ({
             </div>
           </>
         )}
-        {cityValidated && manualVille.trim() && !territoire && (
-          <fieldset className="territory-picker">
-            <legend>Dans quel territoire se trouve cette ville ?</legend>
-            <div className="territory-options">
-              {REGION_OPTIONS.map(({ code, name }) => (
-                <button
-                  key={code}
-                  type="button"
-                  className={`territory-option ${
-                    manualTerritoire === code ? "selected" : ""
-                  }`}
-                  aria-pressed={manualTerritoire === code}
-                  onClick={() => {
-                    chooseTerritory(code);
-                  }}
-                >
-                  <span className="territory-flag" aria-hidden="true">
-                    {REGION_FLAGS[code]}
-                  </span>
-                  <span>{name}</span>
-                  {manualTerritoire === code && (
-                    <span className="territory-selected" aria-hidden="true">
-                      ✓
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+        {cityValidated && manualVille.trim() && (
+          <div className="search-radius">
+            <button
+              type="button"
+              className={`radius-trigger ${radiusExpanded ? "is-open" : ""}`}
+              aria-expanded={radiusExpanded}
+              aria-controls="home-radius-options"
+              aria-label={`Modifier le rayon de recherche, actuellement ${radiusKm} km`}
+              onClick={() => setRadiusExpanded((expanded) => !expanded)}
+            >
+              <span className="radius-icon">
+                <SlidersHorizontal size={18} aria-hidden="true" />
+              </span>
+              <span className="radius-trigger-copy">
+                <span className="radius-caption">Rayon de recherche</span>
+                <span className="radius-current">
+                  {radiusKm} km <span>autour de {manualVille}</span>
+                </span>
+              </span>
+              <span className="radius-action">
+                {radiusExpanded ? "Fermer" : "Modifier"}
+                <ChevronDown
+                  className="radius-chevron"
+                  size={17}
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
+            {radiusExpanded && (
+              <div
+                className="radius-panel"
+                id="home-radius-options"
+                role="group"
+                aria-label="Choisir le rayon de recherche"
+              >
+                <span className="radius-prompt">Choisissez une distance</span>
+                <div className="radius-options">
+                  {[5, 10, 20, 50].map((radius) => (
+                    <button
+                      key={radius}
+                      type="button"
+                      className={`radius-option ${
+                        radiusKm === radius ? "selected" : ""
+                      }`}
+                      aria-pressed={radiusKm === radius}
+                      onClick={() => {
+                        setRadiusKm(radius);
+                        setRadiusExpanded(false);
+                      }}
+                    >
+                      <span>{radius}</span>
+                      <small>km</small>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         )}
         {villeError && (
           <p className="city-error" role="alert">
@@ -169,35 +155,14 @@ const MainHome = ({
       </form>
       <div className="position">
         <span className="localisation">
-          Ville sélectionnée :{" "}
-          {ville || (territoire ? "Toutes les villes" : "Aucune ville sélectionnée")}
+          Ville : {ville || "Aucune"}
         </span>
-        {territoire && (
-          <span>
-            Territoire :{" "}
-            {REGION_OPTIONS.find(({ code }) => code === territoire)?.name}
-          </span>
-        )}
-        {territoire && (
-          <button
-            type="button"
-            className="clear-city"
-            onClick={clearTerritory}
-          >
-            Retirer le territoire
-          </button>
-        )}
-        {ville && cityValidated && (
-          <button type="button" className="clear-city" onClick={editCity}>
-            Modifier la ville
-          </button>
-        )}
         {ville && (
           <button type="button" className="clear-city" onClick={cancelPositon}>
             Effacer la ville
           </button>
         )}
-        <span>Saveurs de : {saveur ? `${saveur} ✅` : "Tous"} </span>
+        <span>Saveurs : {saveur ? `${saveur} ✅` : "Tous"} </span>
       </div>
     </StyledMainHome>
   );
@@ -244,33 +209,160 @@ const StyledMainHome = styled.main`
       font: inherit;
     }
 
-    .territory-picker {
+    .search-radius {
       box-sizing: border-box;
-      width: 100%;
-      min-width: 0;
-      margin: 14px 0 0;
-      padding: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.62);
-      border-radius: 18px;
+      width: min(100%, 390px);
+      margin: 14px auto 0;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 16px;
       background: rgba(255, 255, 255, 0.96);
-      box-shadow: 0 12px 30px rgba(9, 33, 54, 0.18);
+      box-shadow: 0 10px 24px rgba(9, 33, 54, 0.18);
       color: ${COLORS.black};
+    }
 
-      legend {
-        max-width: 100%;
-        padding: 5px 10px;
-        border-radius: 8px;
-        background: ${COLORS.main};
-        color: ${COLORS.white};
-        font-weight: 700;
-        line-height: 1.4;
+    .radius-trigger {
+      display: flex;
+      width: 100%;
+      min-height: 58px;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: transparent;
+      color: ${COLORS.main};
+      text-align: left;
+      transition: background-color 150ms ease;
+
+      &:hover {
+        background: ${COLORS.Fond};
+      }
+
+      &:focus-visible {
+        outline: 3px solid ${COLORS.yellow};
+        outline-offset: 2px;
       }
     }
 
-    .territory-options {
+    .radius-icon {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-      gap: 10px;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(31, 64, 104, 0.09);
+      color: ${COLORS.main};
+    }
+
+    .radius-trigger-copy {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .radius-caption {
+      color: ${COLORS.TexteSecondaire};
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .radius-current {
+      overflow: hidden;
+      color: ${COLORS.main};
+      font-size: 0.93rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      span {
+        font-size: 0.84rem;
+        font-weight: 500;
+      }
+    }
+
+    .radius-action {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 3px;
+      color: ${COLORS.main};
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .radius-chevron {
+      transition: transform 150ms ease;
+    }
+
+    .radius-trigger.is-open .radius-chevron {
+      transform: rotate(180deg);
+    }
+
+    .radius-panel {
+      padding: 10px 4px 4px;
+      border-top: 1px solid ${COLORS.Bordure};
+    }
+
+    .radius-prompt {
+      display: block;
+      margin: 0 2px 8px;
+      color: ${COLORS.TexteSecondaire};
+      font-size: 0.78rem;
+    }
+
+    .radius-options {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .radius-option {
+      display: inline-flex;
+      min-width: 0;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border: 1px solid ${COLORS.Bordure};
+      border-radius: 10px;
+      background: ${COLORS.white};
+      color: ${COLORS.main};
+      font: inherit;
+      cursor: pointer;
+      transition:
+        background-color 150ms ease,
+        color 150ms ease,
+        box-shadow 150ms ease,
+        transform 150ms ease;
+
+      span {
+        font-weight: 800;
+      }
+
+      small {
+        font-size: 0.72rem;
+      }
+
+      &:hover {
+        border-color: ${COLORS.main};
+        transform: translateY(-1px);
+      }
+
+      &:focus-visible {
+        outline: 3px solid ${COLORS.yellow};
+        outline-offset: 2px;
+      }
+
+      &.selected {
+        border-color: ${COLORS.main};
+        background: linear-gradient(135deg, ${COLORS.main}, ${COLORS.second});
+        box-shadow: 0 3px 8px rgba(31, 64, 104, 0.2);
+        color: ${COLORS.white};
+      }
     }
 
     button {
@@ -308,73 +400,6 @@ const StyledMainHome = styled.main`
         outline: 3px solid ${COLORS.yellow};
         outline-offset: 2px;
       }
-    }
-
-    .territory-option {
-      display: flex;
-      width: 100%;
-      min-width: 0;
-      min-height: 58px;
-      align-items: center;
-      gap: 11px;
-      border: 1px solid ${COLORS.Bordure};
-      border-radius: 12px;
-      background: ${COLORS.white};
-      color: ${COLORS.black};
-      text-align: left;
-      transition:
-        border-color 150ms ease,
-        background-color 150ms ease,
-        box-shadow 150ms ease,
-        transform 150ms ease;
-
-      &:hover {
-        border-color: ${COLORS.second};
-        transform: translateY(-1px);
-      }
-
-      &:focus-visible {
-        outline: 3px solid ${COLORS.second};
-        outline-offset: 2px;
-      }
-
-      &.selected {
-        border-color: ${COLORS.second};
-        background: rgba(39, 142, 165, 0.12);
-        box-shadow:
-          inset 0 0 0 1px ${COLORS.second},
-          0 4px 12px rgba(39, 142, 165, 0.14);
-      }
-
-      > span:nth-child(2) {
-        flex: 1;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-    }
-
-    .territory-flag {
-      display: grid;
-      width: 34px;
-      height: 34px;
-      flex: 0 0 34px;
-      place-items: center;
-      border-radius: 10px;
-      background: ${COLORS.Fond};
-      font-size: 1.25rem;
-      line-height: 1;
-    }
-
-    .territory-selected {
-      display: grid;
-      width: 24px;
-      height: 24px;
-      flex: 0 0 24px;
-      place-items: center;
-      border-radius: 50%;
-      background: ${COLORS.green};
-      color: ${COLORS.white};
-      font-weight: 800;
     }
 
     .city-error {
@@ -450,18 +475,8 @@ const StyledMainHome = styled.main`
         font-size: 0.9rem;
       }
 
-      .territory-picker {
-        padding: 13px;
-        border-radius: 14px;
-      }
-
-      .territory-options {
-        gap: 8px;
-      }
-
-      .territory-option {
-        min-height: 52px;
-        padding: 8px 10px;
+      .search-radius {
+        width: 100%;
       }
     }
   }

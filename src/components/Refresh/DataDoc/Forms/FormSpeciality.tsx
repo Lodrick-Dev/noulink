@@ -124,77 +124,76 @@ const FormSpeciality = ({ speciality, id, setCallA }: TypeProps) => {
 
 export default FormSpeciality;
 const StyledFormSpeciality = styled.div`
-  background: ${COLORS.main};
-  margin: 10px 0px;
-  border-radius: 10px;
-  width: 40%;
-  max-height: 300px;
-  min-height: 300px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid ${COLORS.Bordure};
+  border-radius: 12px;
+  background: ${COLORS.Carte};
   display: flex;
   flex-direction: column;
+
   .specility-box {
-    padding: 10px 10px 0px 10px;
-    min-height: 80%;
-    max-height: 80%;
-    /* background: #4c4c98; */
-    overflow-y: scroll;
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    padding: 0;
+
     .box-specia {
-      margin-top: 20px;
+      align-items: center;
+      margin-top: 8px;
+      padding: 9px 10px;
       display: flex;
-      border-bottom: solid 1px ${COLORS.white};
       justify-content: space-between;
+      gap: 12px;
+      border-radius: 9px;
+      background: ${COLORS.Fond};
+
       p {
-        color: ${COLORS.white};
-        margin-bottom: 0px;
+        margin: 0;
+        color: ${COLORS.Texte};
+        font-size: 0.9rem;
       }
+
       .delete {
-        font-size: 0.5em;
-        margin-left: 10px;
-        color: ${COLORS.red};
+        flex: 0 0 auto;
+        color: ${COLORS.Inactif};
         cursor: pointer;
       }
     }
+
     span {
       display: block;
-      color: ${COLORS.yellow};
-      font-size: 1.2em;
-      text-align: center;
+      color: ${COLORS.TexteSecondaire};
+      font-size: 0.78rem;
+      font-weight: 600;
     }
   }
+
   .add-speciality {
     width: 100%;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
-    padding: 10px;
-    border-top: solid 1px ${COLORS.second};
-    min-height: 20%;
-    max-height: 20%;
+    gap: 8px;
+    margin-top: 12px;
+
     input {
-      width: 50%;
+      min-width: 0;
+      flex: 1;
       outline: none;
-      border: none;
-      padding: 5px;
-      border-radius: 5px;
+      border: 1px solid ${COLORS.Bordure};
+      padding: 10px 11px;
+      border-radius: 9px;
+      color: ${COLORS.Texte};
+      font: inherit;
     }
+
     .icon-add-plat {
+      flex: 0 0 auto;
+      padding: 6px;
+      border-radius: 9px;
+      background: ${COLORS.main};
+      color: ${COLORS.white};
       cursor: pointer;
-      margin-left: 10px;
-      color: ${COLORS.green};
-    }
-  }
-  @media screen and (max-width: 450px) {
-    width: 80%;
-    .add-speciality {
-      margin: 0px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      input {
-        width: 80%;
-      }
     }
   }
 `;

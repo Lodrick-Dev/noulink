@@ -6,6 +6,7 @@ type TypePropsOne = {
   name: string | undefined;
   saveur: string | undefined;
   localisation?: string | undefined;
+  distanceKm?: number;
   id: string;
   actionClick: (id: string) => void;
 };
@@ -13,6 +14,7 @@ const One = ({
   profil,
   name,
   localisation,
+  distanceKm,
   saveur,
   id,
   actionClick,
@@ -37,6 +39,13 @@ const One = ({
           <span className="location">
             <span aria-hidden="true">📍</span>
             {capitalizeFirstLetter(localisation)}
+          </span>
+        )}
+        {distanceKm !== undefined && (
+          <span className="distance">
+            {distanceKm < 0.5
+              ? "À moins de 1 km"
+              : `À ${Math.round(distanceKm)} km`}
           </span>
         )}
       </div>
@@ -139,6 +148,17 @@ const StyledOne = styled.button`
       font-size: 0.9rem;
       line-height: 1.4;
       overflow-wrap: anywhere;
+    }
+
+    .distance {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(33, 191, 115, 0.12);
+      color: #167747;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
   }
 

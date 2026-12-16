@@ -154,7 +154,6 @@ const FormGlobale = ({
   return (
     <StyledFormGlobale>
       <div className="the-inputs">
-        <span>Informations </span>
         <input
           type="text"
           placeholder="Nom (pseudo,etablissement)"
@@ -173,7 +172,9 @@ const FormGlobale = ({
           />
         </div>
         <div className="box-saveur">
-          <label htmlFor="restaurant-territory">Territoire de l’activité* :</label>
+          <label htmlFor="restaurant-territory">
+            Territoire où se trouve votre activité* :
+          </label>
           <select
             id="restaurant-territory"
             value={updateTerritoire}
@@ -227,37 +228,45 @@ const FormGlobale = ({
 
 export default FormGlobale;
 const StyledFormGlobale = styled.div`
-  background: ${COLORS.second};
-  min-width: 30%;
-  padding: 10px;
-  border-radius: 10px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
   .the-inputs {
     width: 100%;
     display: flex;
-    margin: 0px auto;
+    margin: 0 auto;
     flex-direction: column;
-    span {
-      display: block;
-      width: 100%;
-      text-align: center;
-      text-align: center;
-      color: ${COLORS.white};
-      font-size: 1.2em;
-    }
+
     input,
-    textarea {
-      padding: 5px;
-      border-radius: 5px;
+    textarea,
+    select {
+      width: 100%;
+      min-height: 42px;
+      box-sizing: border-box;
+      padding: 10px 11px;
+      border: 1px solid ${COLORS.Bordure};
+      border-radius: 10px;
       outline: none;
-      margin-top: 10px;
-      border: none;
+      margin-top: 8px;
+      background: ${COLORS.white};
+      color: ${COLORS.Texte};
+      font: inherit;
+
+      &:focus {
+        border-color: ${COLORS.second};
+        box-shadow: 0 0 0 3px rgba(39, 142, 165, 0.12);
+      }
     }
+
     textarea {
-      min-height: 100px;
+      min-height: 110px;
+      resize: vertical;
     }
+
     .loading-wrapper {
-      max-width: 45px; /* taille du loader */
-      min-height: 45px; /* même taille */
+      max-width: 45px;
+      min-height: 45px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -265,43 +274,39 @@ const StyledFormGlobale = styled.div`
     }
 
     .box-saveur {
-      margin: 10px 0px;
+      margin: 10px 0;
       display: flex;
       flex-direction: column;
+
       label {
-        font-size: 0.9em;
-      }
-      select {
-        padding: 5px;
-        border-radius: 5px;
-        outline: none;
-        border: none;
-        cursor: pointer;
+        margin-top: 4px;
+        color: ${COLORS.TexteSecondaire};
+        font-size: 0.86rem;
+        font-weight: 650;
       }
     }
+
     button {
-      width: 50%;
-      padding: 5px;
-      border-radius: 5px;
-      outline: none;
-      border: none;
-      background: ${COLORS.green};
-      color: white;
-      margin: 10px 0px;
-      transition: 0.3s;
-      cursor: pointer;
-    }
-    button:hover {
-      transition: 0.3s;
+      width: fit-content;
+      min-width: 140px;
+      min-height: 42px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
       background: ${COLORS.main};
-    }
-  }
-  @media screen and (max-width: 450px) {
-    min-width: 80%;
-    .the-inputs {
-      width: 100%;
-      textarea {
-        height: 10svh;
+      color: ${COLORS.white};
+      margin: 10px 0;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+
+      &:hover {
+        background: ${COLORS.second};
+      }
+
+      &:focus-visible {
+        outline: 3px solid ${COLORS.yellow};
+        outline-offset: 2px;
       }
     }
   }
