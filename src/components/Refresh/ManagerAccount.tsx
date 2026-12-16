@@ -9,6 +9,7 @@ import Loading from "../utils/Loading";
 
 const ManagerAccount = () => {
   const [loading, setLoading] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const nav = useNavigate();
   const deleteAccount = async () => {
     if (window.confirm("Supprimer votre compte ? ")) {
@@ -35,69 +36,25 @@ const ManagerAccount = () => {
     }
   };
 
-  // const handleLogout = async () => {
-  //   try {
-  //     console.log("🔵 Début de la déconnexion...");
-
-  //     const { error } = await supabase.auth.signOut();
-
-  //     console.log("🔵 Résultat signOut :", { error });
-
-  //     if (error) {
-  //       console.error("❌ Erreur déconnexion complète :", error);
-  //       console.error("❌ Message :", error.message);
-  //       console.error("❌ Code :", error.code);
-  //       console.error("❌ Status :", error.status);
-
-  //       alert(`Erreur déconnexion : ${error.message}`);
-  //       return;
-  //     }
-
-  //     console.log("✅ Déconnexion Supabase réussie");
-
-  //     alert("Vous avez été déconnecté");
-
-  //     window.location.href = "/";
-  //   } catch (error) {
-  //     console.error("🔥 Exception pendant la déconnexion :", error);
-
-  //     if (error instanceof Error) {
-  //       console.error("🔥 Message :", error.message);
-  //       console.error("🔥 Stack :", error.stack);
-  //       alert(`Erreur inattendue : ${error.message}`);
-  //     } else {
-  //       console.error("🔥 Erreur inconnue :", error);
-  //       alert("Erreur inattendue lors de la déconnexion");
-  //     }
-  //   }
-  // };
-
   const handleLogout = async () => {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
     try {
-      console.log("🔵 Début de la déconnexion...");
-
-      const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
-
-      console.log("🟢 Session avant signOut :", sessionData);
-      console.log("🟢 Erreur session :", sessionError);
-
       const { error } = await supabase.auth.signOut();
 
-      console.log("🔵 Résultat signOut :", { error });
-
       if (error) {
-        console.error("❌ Erreur déconnexion :", error);
-        console.error("❌ Message :", error.message);
-        console.error("❌ Status :", error.status);
+        console.error("Erreur lors de la déconnexion :", error);
+        toast.error("La déconnexion a échoué. Veuillez réessayer.");
         return;
       }
 
-      console.log("✅ Déconnexion Supabase réussie");
-
       window.location.href = "/";
     } catch (error) {
-      console.error("🔥 Exception pendant la déconnexion :", error);
+      console.error("Erreur inattendue lors de la déconnexion :", error);
+      toast.error("Une erreur est survenue lors de la déconnexion.");
+    } finally {
+      setLoggingOut(false);
     }
   };
   return (
@@ -110,8 +67,21 @@ const ManagerAccount = () => {
       >
         {loading ? <Loading /> : "Supprimer mon compte"}
       </button>
-      <button type="button" className="logout" onClick={handleLogout}>
-        Déconnexion
+      <button
+        type="button"
+        className="logout"
+        onClick={handleLogout}
+        disabled={loggingOut}
+        aria-busy={loggingOut}
+      >
+        {loggingOut ? (
+          <>
+            <Loading />
+            <span>Déconnexion en cours…</span>
+          </>
+        ) : (
+          "Déconnexion"
+        )}
       </button>
     </StyledManagerAccount>
   );
@@ -162,6 +132,7 @@ const StyledManagerAccount = styled.div`
   }
 
   .logout {
+    gap: 8px;
     background: ${COLORS.main};
   }
 

@@ -533,6 +533,10 @@ const SectionHeading = ({
 export default Dashboard;
 const StyledDashboard = styled.div`
   display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   flex-direction: column;
   gap: 24px;
   color: ${COLORS.Texte};
@@ -1205,8 +1209,15 @@ const StyledDashboard = styled.div`
     }
 
     .editor-section {
-      padding: 16px;
+      padding: 12px;
       border-radius: 16px;
+    }
+
+    .menu-section > section {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 12px;
     }
 
     .business-card {

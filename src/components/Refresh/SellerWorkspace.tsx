@@ -75,6 +75,10 @@ const SellerWorkspace = ({
 export default SellerWorkspace;
 
 const StyledSellerWorkspace = styled.section`
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   min-height: calc(100vh - 64px);
   padding: 28px clamp(16px, 4vw, 48px) 64px;
   background:
@@ -82,7 +86,10 @@ const StyledSellerWorkspace = styled.section`
     #e8eef5;
 
   .workspace-inner {
-    width: min(100%, 1280px);
+    width: 100%;
+    max-width: 1280px;
+    min-width: 0;
+    box-sizing: border-box;
     margin: 0 auto;
   }
 
@@ -211,11 +218,13 @@ const StyledSellerWorkspace = styled.section`
   }
 
   .workspace-content {
+    width: 100%;
+    min-width: 0;
     margin-top: 24px;
   }
 
   @media screen and (max-width: 650px) {
-    padding: 20px 14px 42px;
+    padding: 20px 8px 42px;
 
     .brand-row {
       margin-bottom: 22px;
