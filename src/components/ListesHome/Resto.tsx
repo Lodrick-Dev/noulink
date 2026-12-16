@@ -4,13 +4,14 @@ import styled from "styled-components";
 import type { TypeDocProps, TypeSpecialities } from "./ListesHome";
 import { capitalizeFirstLetter } from "../utils/fonctions";
 import COLORS from "../../Styles/Styles";
-import { X } from "lucide-react";
+import { Globe2, MapPin, Store, Truck, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MdPhoneIphone } from "react-icons/md";
 import { RiWhatsappLine } from "react-icons/ri";
 import { GrInstagram } from "react-icons/gr";
 import { PiSnapchatLogoBold } from "react-icons/pi";
 import { SpecialityList } from "./SpecialityList";
+
 export type TypeDocPropsResto = {
   _id: string;
   pseudo?: string;
@@ -28,11 +29,13 @@ export type TypeDocPropsResto = {
   specialities?: TypeSpecialities[];
   variant?: "home" | "dashboard";
 };
+
 export type CartItem = {
   idrestaurant: string;
   specialityId: string;
   quantity: number;
 };
+
 const Resto = ({
   _id,
   pseudo,
@@ -56,54 +59,40 @@ const Resto = ({
   const handleLogin = () => {
     navigate("/auth");
   };
-  const handleTel = (v: string) => {
-    if (!v) {
-      alert("Numéro de téléphone non disponible");
-      return;
-    }
-    const phone = v.replace(/\s/g, "");
+
+  const handleTel = (value: string) => {
+    const phone = value.replace(/\s/g, "");
     window.location.href = `tel:${phone}`;
   };
-  const handleWhatsapp = (v: string) => {
-    if (!v) {
-      alert("Numéro de WhatsApp non disponible");
-      return;
-    }
 
-    const phone = v.replace(/[^\d+]/g, "");
-
-    const formattedPhone = phone.replace("+", "");
-
-    const encodedMessage = encodeURIComponent(
+  const handleWhatsapp = (value: string) => {
+    const phone = value.replace(/[^\d+]/g, "").replace("+", "");
+    const message = encodeURIComponent(
       "Bonjour ! Je vous contacte depuis Nou Link. J'aimerais en savoir plus sur vos plats et passer une commande. Merci !",
     );
-
-    const url = `https://wa.me/${formattedPhone}?text=${encodedMessage}`;
-
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
-  const handleInstagram = (v: string) => {
-    if (!v) {
-      alert("Compte Instagram non disponible");
-      return;
-    }
     window.open(
-      `https://www.instagram.com/${v}`,
+      `https://wa.me/${phone}?text=${message}`,
       "_blank",
       "noopener,noreferrer",
     );
   };
-  const handleSnapchat = (v: string) => {
-    if (!v) {
-      alert("Compte Snapchat non disponible");
-      return;
-    }
+
+  const handleInstagram = (value: string) => {
     window.open(
-      `https://www.snapchat.com/add/${v}`,
+      `https://www.instagram.com/${value}`,
       "_blank",
       "noopener,noreferrer",
     );
   };
+
+  const handleSnapchat = (value: string) => {
+    window.open(
+      `https://www.snapchat.com/add/${value}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
+
   const handleClose = () => {
     setGetOne(null);
     const searchParams = new URLSearchParams(actuPage.search);
@@ -120,115 +109,180 @@ const Resto = ({
       { replace: true },
     );
   };
+
   return (
     <StyledResto className={variant === "home" ? "home-detail" : undefined}>
       <Slide direction="left" className="div-anim" triggerOnce>
-        <em>Dites que vous venez de Nou Link</em>
-        <div className="cards-profil">
-          <img
-            src={profil || "/assets/logo.png"}
-            alt={pseudo ? `Profil de ${pseudo}` : "Profil du restaurant"}
-          />
-          <div className="infos-compte">
-            <strong>{pseudo}</strong>
-            <p className="lieu-text">📍 {capitalizeFirstLetter(ville)}</p>
-            <p className="saveur-text">🌍 {capitalizeFirstLetter(saveur)}</p>
-            <p
-              className={`saveur-text delivery-status ${
-                deliveryAvailable ? "available" : "unavailable"
-              }`}
-            >
-              🚛{" "}
-              {deliveryAvailable
-                ? "Livraison disponible"
-                : "Livraison non disponible"}
-            </p>
-            {description?.trim() && (
-              <div className="info-description">
-                <p>{description}</p>
+        <div className="detail-topline">
+          <span className="brand-mark">
+            <Store size={16} aria-hidden="true" />
+            Nou Link
+          </span>
+          <span className="recommendation">
+            Dites que vous venez de Nou Link
+          </span>
+        </div>
+
+        <section className="profile-hero">
+          <div className="profile-image">
+            {profil ? (
+              <img
+                src={profil}
+                alt={pseudo ? `Profil de ${pseudo}` : "Profil du restaurant"}
+              />
+            ) : (
+              <div className="image-placeholder">
+                <Store size={48} aria-hidden="true" />
+                <span>Nou Link</span>
               </div>
             )}
-            {(whatsapp || instagram || snapchat) && (
-              <div className="contact">
-                {whatsapp && (
-                  <>
-                    <button
-                      type="button"
-                      className="i-contact contact-phone"
-                      aria-label="Appeler le restaurant"
-                      onClick={() => handleTel(whatsapp)}
-                    >
-                      <MdPhoneIphone aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      className="i-contact social-whatsapp"
-                      aria-label="Contacter sur WhatsApp"
-                      onClick={() => handleWhatsapp(whatsapp)}
-                    >
-                      <RiWhatsappLine aria-hidden="true" />
-                    </button>
-                  </>
-                )}
-                {instagram && (
-                  <button
-                    type="button"
-                    className="i-contact social-instagram"
-                    aria-label="Ouvrir Instagram"
-                    onClick={() => handleInstagram(instagram)}
-                  >
-                    <GrInstagram aria-hidden="true" />
-                  </button>
-                )}
-                {snapchat && (
-                  <button
-                    type="button"
-                    className="i-contact social-snapchat"
-                    aria-label="Ouvrir Snapchat"
-                    onClick={() => handleSnapchat(snapchat)}
-                  >
-                    <PiSnapchatLogoBold aria-hidden="true" />
-                  </button>
-                )}
-              </div>
+            {saveur && (
+              <span className="profile-flavor">
+                <Globe2 size={14} aria-hidden="true" />
+                {capitalizeFirstLetter(saveur)}
+              </span>
             )}
-            {!specialities && speciality && speciality.length > 0 && (
-              <div className="specialities">
-                <span className="title">
-                  Spécialité{speciality && speciality.length > 1 ? "s" : ""} (
-                  {speciality?.length || 0}) :{" "}
+          </div>
+
+          <div className="profile-info">
+            <span className="profile-kicker">Restaurant partenaire</span>
+            <h2>{pseudo || "Restaurant"}</h2>
+
+            <div className="profile-facts">
+              {ville && (
+                <span className="profile-fact location">
+                  <MapPin size={17} aria-hidden="true" />
+                  {capitalizeFirstLetter(ville)}
                 </span>
-                {speciality &&
-                  speciality.length > 0 &&
-                  speciality.map((spec, i) => (
-                    <span key={i} className="el">
-                      ⭐ {capitalizeFirstLetter(spec)}
-                    </span>
-                  ))}
+              )}
+              <span
+                className={`profile-fact delivery ${
+                  deliveryAvailable ? "available" : "unavailable"
+                }`}
+              >
+                <Truck size={17} aria-hidden="true" />
+                {deliveryAvailable
+                  ? "Livraison disponible"
+                  : "Retrait sur place"}
+              </span>
+            </div>
+
+            {(whatsapp || instagram || snapchat) && (
+              <div className="contact-block">
+                <h3>Contacter le restaurant</h3>
+                <div className="contact-actions">
+                  {whatsapp && (
+                    <>
+                      <button
+                        type="button"
+                        className="contact-button contact-phone"
+                        aria-label="Appeler le restaurant"
+                        onClick={() => handleTel(whatsapp)}
+                      >
+                        <MdPhoneIphone aria-hidden="true" />
+                        <span>Appeler</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="contact-button social-whatsapp"
+                        aria-label="Contacter sur WhatsApp"
+                        onClick={() => handleWhatsapp(whatsapp)}
+                      >
+                        <RiWhatsappLine aria-hidden="true" />
+                        <span>WhatsApp</span>
+                      </button>
+                    </>
+                  )}
+                  {instagram && (
+                    <button
+                      type="button"
+                      className="contact-button social-instagram"
+                      aria-label="Ouvrir Instagram"
+                      onClick={() => handleInstagram(instagram)}
+                    >
+                      <GrInstagram aria-hidden="true" />
+                      <span>Instagram</span>
+                    </button>
+                  )}
+                  {snapchat && (
+                    <button
+                      type="button"
+                      className="contact-button social-snapchat"
+                      aria-label="Ouvrir Snapchat"
+                      onClick={() => handleSnapchat(snapchat)}
+                    >
+                      <PiSnapchatLogoBold aria-hidden="true" />
+                      <span>Snapchat</span>
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
-        </div>
-        {specialities && (
-          <SpecialityList
-            idrestaurant={_id}
-            specialities={specialities}
-            onLogin={handleLogin}
-          />
+        </section>
+
+        {description?.trim() && (
+          <section className="description-panel">
+            <span className="section-kicker">À propos</span>
+            <p>{description}</p>
+          </section>
         )}
-        <div className="galerie">
-          {galerie &&
-            galerie.length > 0 &&
-            galerie.map((img, i) => (
-              <img
-                key={i}
-                src={img}
-                alt={`${pseudo || "Restaurant"} - photo ${i + 1}`}
-                loading="lazy"
-              />
-            ))}
-        </div>
+
+        {!specialities && speciality && speciality.length > 0 && (
+          <section className="legacy-specialities">
+            <div className="section-heading">
+              <div>
+                <span className="section-kicker">À découvrir</span>
+                <h3>Spécialités du restaurant</h3>
+              </div>
+              <span className="speciality-count">{speciality.length}</span>
+            </div>
+            <div className="speciality-tags">
+              {speciality.map((spec, index) => (
+                <span key={`${spec}-${index}`}>
+                  <span aria-hidden="true">✦</span>
+                  {capitalizeFirstLetter(spec)}
+                </span>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {specialities && (
+          <div className="menu-container">
+            <SpecialityList
+              idrestaurant={_id}
+              specialities={specialities}
+              onLogin={handleLogin}
+            />
+          </div>
+        )}
+
+        {galerie && galerie.length > 0 && (
+          <section className="gallery-section">
+            <div className="section-heading">
+              <div>
+                <span className="section-kicker">En images</span>
+                <h3>Galerie du restaurant</h3>
+              </div>
+              <span className="gallery-count">
+                {galerie.length} {galerie.length === 1 ? "photo" : "photos"}
+              </span>
+            </div>
+            <div className="galerie">
+              {galerie.map((image, index) => (
+                <img
+                  key={index}
+                  src={image}
+                  alt={`${pseudo || "Restaurant"} - photo ${index + 1}`}
+                  loading="lazy"
+                />
+              ))}
+            </div>
+          </section>
+        )}
       </Slide>
+
       {actuPage.pathname !== "/dashboard" && (
         <button
           type="button"
@@ -236,7 +290,7 @@ const Resto = ({
           aria-label="Fermer la fiche restaurant"
           onClick={handleClose}
         >
-          <X size={24} aria-hidden="true" />
+          <X size={21} aria-hidden="true" />
         </button>
       )}
     </StyledResto>
@@ -244,527 +298,500 @@ const Resto = ({
 };
 
 export default Resto;
-const StyledResto = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  margin: 10px auto;
-  max-width: 50%;
-  position: relative;
-  background: ${COLORS.main};
-  padding: 30px;
-  border-radius: 20px;
-  overflow: hidden;
-  em {
-    color: ${COLORS.yellow};
-    display: inline-block;
-    white-space: nowrap;
-    animation: defilement 20s linear infinite;
-  }
-  @keyframes defilement {
-    0% {
-      transform: translateX(300%);
-    }
 
-    100% {
-      transform: translateX(-100%);
-    }
-  }
+const StyledResto = styled.div`
+  position: relative;
+  box-sizing: border-box;
+  width: min(calc(100% - 32px), 1160px);
+  max-width: 1160px;
+  min-width: 0;
+  margin: 24px auto;
+  padding: clamp(20px, 3.5vw, 36px);
+  overflow: hidden;
+  border: 1px solid #dce5ee;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(39, 142, 165, 0.06), transparent 25rem),
+    ${COLORS.white};
+  box-shadow: 0 18px 48px rgba(31, 64, 104, 0.14);
+  color: ${COLORS.Texte};
+
   .div-anim {
     display: flex;
-    /* flex-wrap: wrap; */
     width: 100%;
-    .cards-profil {
-      /* border: solid 1px ${COLORS.grey}; */
-      max-width: 100%;
-      position: relative;
-      padding: 15px;
-      border-radius: 20px;
-      display: flex;
-      .legend {
-        position: absolute;
-        top: 0px;
-        right: 10px;
-        z-index: 30;
-        display: block;
-        font-size: 0.8em;
-        color: white;
-      }
-      img {
-        display: block;
-        min-width: 30%;
-        max-height: 30vh;
-        border-radius: 15px;
-        background: ${COLORS.black};
-        padding: 10px;
-      }
-      .infos-compte {
-        margin: 0px 20px;
-        display: flex;
-        flex-direction: column;
-        .lieu-text,
-        .saveur-text {
-          color: ${COLORS.yellow};
-        }
-        strong,
-        p {
-          margin-top: 5px;
-          color: white;
-        }
-        .info-description {
-          max-height: 300px;
-          /* min-height: 300px; */
-          overflow: auto;
-          scrollbar-width: none;
-          -ms-overflow-style: none;
-          padding: 10px;
-          border-radius: 10px;
-          background: #1f4068;
-          box-shadow:
-            inset 20px 20px 60px #1a3658,
-            inset -20px -20px 60px #244a78;
-          margin-bottom: 15px;
-          border-bottom: solid 1px ${COLORS.grey};
-        }
-        .contact {
-          display: flex;
-          margin: 0px auto;
-          border-bottom: solid 1px ${COLORS.grey};
-          background: #1f4068;
-          padding: 10px;
-          border-radius: 10px;
-          box-shadow:
-            20px 20px 60px #1a3658,
-            -20px -20px 60px #244a78;
-          .i-contact {
-            font-size: 2.8em;
-            margin: 0px 10px;
-            cursor: pointer;
-            transition: 0.5s;
-            border-radius: 5px;
-            /* border: solid 1px white; */
-            padding: 5px;
-            background: #1f4068;
-            box-shadow:
-              20px 20px 60px #1a3658,
-              -20px -20px 60px #244a78;
-          }
-          .i-contact:hover {
-            background: linear-gradient(145deg, #1c3a5e, #21446f);
-            box-shadow:
-              20px 20px 60px #1a3658,
-              -20px -20px 60px #244a78;
-            transition: 0.5s;
-            transform: scale(1.2);
-          }
-          .i-contact:active {
-            background: linear-gradient(145deg, #1c3a5e, #21446f);
-            box-shadow:
-              20px 20px 60px #1a3658,
-              -20px -20px 60px #244a78;
-            transition: 0.5s;
-            transition: 0.5s;
-            transform: scale(1.2);
-          }
-          .i-contact:nth-child(1) {
-            color: ${COLORS.white};
-          }
-          .i-contact:nth-child(2) {
-            color: ${COLORS.green};
-          }
-          .i-contact:nth-child(3) {
-            color: ${COLORS.purple};
-          }
-          .i-contact:nth-child(4) {
-            color: ${COLORS.yellow};
-          }
-        }
-        .specialities {
-          display: flex;
-          flex-direction: column;
-          margin-top: 15px;
-          max-height: 300px;
-          min-height: 300px;
-          overflow: auto;
-          scrollbar-width: none;
-          -ms-overflow-style: none;
-          border-radius: 10px;
-          padding: 10px;
-          background: #1f4068;
-          border-bottom: solid 1px ${COLORS.grey};
-          box-shadow:
-            inset 20px 20px 60px #1a3658,
-            inset -20px -20px 60px #244a78;
-          .title {
-            display: block;
-            width: 100%;
-            color: ${COLORS.white};
-          }
-          .el {
-            margin: 5px;
-            color: ${COLORS.green};
-            border-bottom: solid 1px ${COLORS.green};
-          }
-        }
-      }
-    }
-    .galerie {
-      max-width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      img {
-        margin: 10px;
-        width: 30%;
-        box-shadow: 1px 1px 10px 2px ${COLORS.green};
-      }
+    min-width: 0;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .detail-topline {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-right: 48px;
+  }
+
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: ${COLORS.main};
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+
+    svg {
+      color: ${COLORS.second};
     }
   }
-  .close-button {
+
+  .recommendation {
+    padding: 7px 11px;
+    border: 1px solid rgba(39, 142, 165, 0.16);
+    border-radius: 999px;
+    background: #edf7f8;
+    color: #226b78;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .profile-hero {
     display: grid;
-    place-items: center;
+    min-width: 0;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: stretch;
+    gap: clamp(20px, 3vw, 36px);
+  }
+
+  .profile-image {
+    position: relative;
+    min-width: 0;
+    min-height: 300px;
+    aspect-ratio: 1.22;
+    overflow: hidden;
+    border-radius: 21px;
+    background: linear-gradient(140deg, #1f4068, #278ea5);
+
+    > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .image-placeholder {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: ${COLORS.yellow};
+
+    span {
+      color: ${COLORS.white};
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+  }
+
+  .profile-flavor {
     position: absolute;
-    z-index: 2;
-    top: 14px;
-    right: 14px;
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: rgba(238, 108, 77, 0.12);
-    color: ${COLORS.red};
+    bottom: 14px;
+    left: 14px;
+    display: inline-flex;
+    max-width: calc(100% - 28px);
+    min-height: 36px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 11px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    background: rgba(20, 44, 77, 0.86);
+    color: ${COLORS.white};
+    font-size: 0.78rem;
+    font-weight: 800;
+    backdrop-filter: blur(9px);
+
+    svg {
+      flex: 0 0 auto;
+      color: ${COLORS.yellow};
+    }
+  }
+
+  .profile-info {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 17px;
+    padding: 10px 0;
+  }
+
+  .profile-kicker,
+  .section-kicker {
+    color: ${COLORS.second};
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .profile-info h2 {
+    margin: -9px 0 0;
+    color: ${COLORS.main};
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-facts {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  .profile-fact {
+    display: inline-flex;
+    min-width: 0;
+    min-height: 39px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 11px;
+    border: 1px solid #e1e8ef;
+    border-radius: 11px;
+    background: #f5f8fb;
+    color: #42566f;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+
+    svg {
+      flex: 0 0 auto;
+    }
+  }
+
+  .profile-fact.location svg {
+    color: ${COLORS.main};
+  }
+
+  .profile-fact.delivery.available {
+    border-color: #ccebd9;
+    background: #effaf3;
+    color: #167747;
+  }
+
+  .profile-fact.delivery.unavailable {
+    border-color: #d9e8ee;
+    background: #f0f7fa;
+    color: #426170;
+  }
+
+  .contact-block {
+    width: 100%;
+    min-width: 0;
+    padding-top: 16px;
+    border-top: 1px solid #e5ebf1;
+  }
+
+  .contact-block h3 {
+    margin: 0 0 11px;
+    color: ${COLORS.main};
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+
+  .contact-actions {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .contact-button {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 11px;
+    border: 1px solid #dce5ee;
+    border-radius: 11px;
+    background: ${COLORS.white};
+    color: ${COLORS.main};
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
     cursor: pointer;
     transition:
-      background 160ms ease,
-      transform 160ms ease;
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      background-color 160ms ease;
+
+    svg {
+      flex: 0 0 auto;
+      font-size: 1.1rem;
+    }
 
     &:hover {
-      background: rgba(238, 108, 77, 0.2);
-      transform: scale(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 13px rgba(31, 64, 104, 0.12);
     }
 
     &:focus-visible {
-      outline: 3px solid ${COLORS.second};
+      outline: 3px solid ${COLORS.yellow};
       outline-offset: 2px;
     }
   }
-  @media screen and (max-width: 450px) {
-    flex-direction: column;
-    margin: 30px 0px;
-    padding: 10px;
-    min-width: 100%;
-    .div-anim {
-      width: 100%;
-      .cards-profil {
-        flex-direction: column;
-        .legend {
-          position: absolute;
-          top: unset;
-          bottom: 0px;
-          right: 10px;
-          z-index: 30;
-        }
-        img {
-          width: 60%;
-        }
-        .infos-compte {
-          margin: 0px;
-          .contact {
-            .i-contact {
-              border-radius: 10px;
-              font-size: 2.8em;
-            }
-          }
-        }
-      }
-      .galerie {
-        padding: 30px 0px;
-        flex-wrap: nowrap;
-        flex-direction: row;
-        justify-content: flex-start;
-        overflow: auto;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        img {
-          margin: 10px;
-          min-width: 80%;
-        }
-      }
+
+  .contact-button.social-whatsapp {
+    border-color: #ccebd9;
+    background: #effaf3;
+    color: #167747;
+  }
+
+  .contact-button.social-instagram {
+    border-color: #f0c5d9;
+    background: #fff1f7;
+    color: #b52e76;
+  }
+
+  .contact-button.social-snapchat {
+    border-color: #eee18b;
+    background: #fffbdc;
+    color: #292929;
+  }
+
+  .description-panel,
+  .legacy-specialities,
+  .gallery-section {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e0e7ef;
+    border-radius: 17px;
+    background: #f7f9fc;
+  }
+
+  .description-panel p {
+    margin: 9px 0 0;
+    color: #45566b;
+    font-size: 0.94rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+
+    h3 {
+      margin: 4px 0 0;
+      color: ${COLORS.main};
+      font-size: 1.15rem;
+      font-weight: 800;
     }
   }
 
-  &.home-detail {
-    box-sizing: border-box;
-    width: min(calc(100% - 32px), 1120px);
-    max-width: 1120px;
-    flex: 1 1 100%;
-    align-items: stretch;
-    margin: 24px auto;
-    padding: 28px;
-    border: 1px solid ${COLORS.Bordure};
-    border-radius: 24px;
+  .speciality-count,
+  .gallery-count {
+    display: grid;
+    min-width: 34px;
+    height: 34px;
+    place-items: center;
+    padding: 0 9px;
+    border: 1px solid #e1e8ef;
+    border-radius: 999px;
     background: ${COLORS.white};
-    box-shadow: 0 16px 42px rgba(31, 64, 104, 0.14);
-    color: ${COLORS.black};
+    color: ${COLORS.main};
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
 
-    em {
-      align-self: flex-start;
-      padding: 7px 12px;
+  .speciality-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+
+    > span {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 7px;
+      padding: 0 12px;
+      border: 1px solid #e0e7ef;
       border-radius: 999px;
-      background: rgba(39, 142, 165, 0.12);
-      color: ${COLORS.main};
-      font-size: 0.85rem;
-      font-style: normal;
+      background: ${COLORS.white};
+      color: #42566f;
+      font-size: 0.83rem;
       font-weight: 700;
-      white-space: normal;
-      animation: none;
     }
 
-    .div-anim {
-      flex-direction: column;
-      gap: 24px;
+    > span > span {
+      color: #b38700;
     }
+  }
 
-    .cards-profil {
-      box-sizing: border-box;
+  .menu-container {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .menu-container > section {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .gallery-section {
+    background: ${COLORS.white};
+  }
+
+  .galerie {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 12px;
+
+    img {
+      display: block;
       width: 100%;
-      max-width: none;
-      display: grid;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      align-items: start;
-      gap: 28px;
-      padding: 0;
-      border-radius: 0;
+      aspect-ratio: 4 / 3;
+      border-radius: 13px;
+      background: ${COLORS.Fond};
+      object-fit: cover;
+      box-shadow: 0 4px 14px rgba(31, 64, 104, 0.1);
+    }
+  }
 
-      > img {
-        width: 100%;
-        min-width: 0;
-        height: 320px;
-        max-height: none;
-        padding: 0;
-        border-radius: 18px;
-        background: ${COLORS.Fond};
-        object-fit: cover;
-      }
+  .close-button {
+    position: absolute;
+    z-index: 3;
+    top: 21px;
+    right: 21px;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #dce5ee;
+    border-radius: 50%;
+    background: ${COLORS.white};
+    color: ${COLORS.main};
+    box-shadow: 0 4px 14px rgba(31, 64, 104, 0.12);
+    cursor: pointer;
+    transition:
+      transform 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease;
 
-      .infos-compte {
-        min-width: 0;
-        gap: 12px;
-        margin: 0;
-
-        strong,
-        p {
-          margin: 0;
-          color: ${COLORS.black};
-        }
-
-        strong {
-          font-size: clamp(1.4rem, 3vw, 2rem);
-          line-height: 1.2;
-          overflow-wrap: anywhere;
-        }
-
-        .lieu-text,
-        .saveur-text {
-          display: flex;
-          width: fit-content;
-          max-width: 100%;
-          align-items: center;
-          gap: 7px;
-          padding: 8px 11px;
-          border: 1px solid ${COLORS.Bordure};
-          border-radius: 12px;
-          background: ${COLORS.Fond};
-          color: ${COLORS.main};
-          line-height: 1.4;
-          overflow-wrap: anywhere;
-        }
-
-        .delivery-status.available {
-          border-color: rgba(33, 191, 115, 0.3);
-          background: rgba(33, 191, 115, 0.1);
-          color: #167747;
-        }
-
-        .delivery-status.unavailable {
-          border-color: rgba(238, 108, 77, 0.3);
-          background: rgba(238, 108, 77, 0.1);
-          color: #a53d2a;
-        }
-
-        .info-description {
-          max-height: none;
-          margin: 0;
-          padding: 16px;
-          border: 1px solid ${COLORS.Bordure};
-          border-radius: 14px;
-          background: ${COLORS.Fond};
-          box-shadow: none;
-          overflow-wrap: anywhere;
-
-          p {
-            line-height: 1.6;
-          }
-        }
-
-        .contact {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: flex-start;
-          gap: 10px;
-          margin: 0;
-          padding: 0;
-          border: 0;
-          background: transparent;
-          box-shadow: none;
-
-          .i-contact {
-            display: grid;
-            width: 46px;
-            height: 46px;
-            place-items: center;
-            margin: 0;
-            padding: 0;
-            border: 1px solid ${COLORS.Bordure};
-            border-radius: 13px;
-            background: ${COLORS.Fond};
-            box-shadow: none;
-            font-size: 1.35rem;
-            color: ${COLORS.main};
-
-            svg {
-              width: 23px;
-              height: 23px;
-              flex-shrink: 0;
-            }
-
-            &:hover {
-              background: ${COLORS.main};
-              color: ${COLORS.white};
-              box-shadow: 0 5px 12px rgba(31, 64, 104, 0.2);
-              transform: translateY(-2px);
-            }
-          }
-
-          .i-contact.contact-phone {
-            color: ${COLORS.main};
-          }
-
-          .i-contact.social-whatsapp {
-            border-color: #b6e5cf;
-            background: #effaf4;
-            color: #128c5a;
-          }
-
-          .i-contact.social-instagram {
-            border-color: #f0c5d9;
-            background: #fff1f7;
-            color: #c13584;
-          }
-
-          .i-contact.social-snapchat {
-            border-color: #f2e16a;
-            background: #fffbd6;
-            color: #222222;
-          }
-        }
-
-        .specialities {
-          max-height: 220px;
-          min-height: 0;
-          margin-top: 0;
-          padding: 14px;
-          border: 1px solid ${COLORS.Bordure};
-          border-radius: 14px;
-          background: ${COLORS.Fond};
-          box-shadow: none;
-
-          .title {
-            color: ${COLORS.main};
-            font-weight: 700;
-          }
-
-          .el {
-            color: ${COLORS.black};
-            border-color: ${COLORS.Bordure};
-          }
-        }
-      }
+    &:hover {
+      transform: rotate(90deg);
+      background: ${COLORS.main};
+      color: ${COLORS.white};
     }
 
-    .galerie {
-      width: 100%;
-      max-width: none;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 12px;
-      justify-content: stretch;
-      align-items: stretch;
-      margin-top: 4px;
-
-      img {
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        margin: 0;
-        border-radius: 14px;
-        box-shadow: 0 4px 14px rgba(31, 64, 104, 0.12);
-        object-fit: cover;
-      }
-    }
-
-    .close-button {
-      top: 18px;
-      right: 18px;
+    &:focus-visible {
+      outline: 3px solid ${COLORS.yellow};
+      outline-offset: 2px;
     }
   }
 
   @media screen and (max-width: 760px) {
-    &.home-detail {
-      width: calc(100% - 24px);
-      padding: 20px;
+    width: calc(100% - 24px);
+    padding: 20px;
+    border-radius: 22px;
 
-      .cards-profil {
-        grid-template-columns: 1fr;
-        gap: 18px;
+    .profile-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 19px;
+    }
 
-        > img {
-          height: auto;
-          aspect-ratio: 16 / 10;
-        }
-      }
+    .profile-image {
+      min-height: 0;
+      aspect-ratio: 16 / 10;
+    }
+
+    .profile-info {
+      gap: 14px;
     }
   }
 
   @media screen and (max-width: 450px) {
-    &.home-detail {
-      width: calc(100% - 16px);
-      margin: 12px auto;
-      padding: 16px;
-      border-radius: 18px;
+    width: calc(100% - 16px);
+    margin: 12px auto;
+    padding: 15px;
+    border-radius: 19px;
 
-      .close-button {
-        top: 12px;
-        right: 12px;
-      }
+    .div-anim {
+      gap: 18px;
+    }
 
-      .div-anim {
-        gap: 18px;
-      }
+    .detail-topline {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 9px;
+      padding-right: 42px;
+    }
 
-      .cards-profil {
-        gap: 14px;
+    .recommendation {
+      max-width: 100%;
+      font-size: 0.7rem;
+    }
 
-        .infos-compte {
-          gap: 10px;
-        }
-      }
+    .profile-image {
+      aspect-ratio: 1.2;
+      border-radius: 16px;
+    }
 
-      .galerie {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    .profile-info h2 {
+      font-size: 1.7rem;
+    }
+
+    .profile-fact {
+      min-height: 36px;
+      padding: 0 9px;
+      font-size: 0.76rem;
+    }
+
+    .contact-button {
+      min-height: 40px;
+      padding: 0 9px;
+      font-size: 0.74rem;
+    }
+
+    .description-panel,
+    .legacy-specialities,
+    .gallery-section {
+      padding: 15px;
+      border-radius: 14px;
+    }
+
+    .close-button {
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-button,
+    .close-button {
+      transition: none;
     }
   }
 `;

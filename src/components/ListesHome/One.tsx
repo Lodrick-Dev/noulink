@@ -42,34 +42,32 @@ const One = ({
         onClick={() => actionClick(id)}
         aria-label={`Voir la fiche de ${displayName}`}
       >
-        <div className="img">
+        <div className="cover">
           {profil ? (
             <img src={profil} alt="" loading="lazy" />
           ) : (
             <div className="image-placeholder">
-              <Store size={34} aria-hidden="true" />
+              <Store size={38} aria-hidden="true" />
               <span>Nou Link</span>
             </div>
           )}
-          {saveur && (
-            <span className="image-flavor">
-              {capitalizeFirstLetter(saveur)}
+          <span className="cover-shade" aria-hidden="true" />
+
+          {distanceKm !== undefined && (
+            <span className="distance">
+              <MapPin size={14} aria-hidden="true" />
+              {distanceKm < 0.5
+                ? "À moins de 1 km"
+                : `À ${Math.round(distanceKm)} km`}
             </span>
           )}
+
+          <div className="cover-copy">
+            <strong>{displayName}</strong>
+          </div>
         </div>
 
-        <div className="box-content">
-          <div className="title-row">
-            <strong>{displayName}</strong>
-            {distanceKm !== undefined && (
-              <span className="distance">
-                {distanceKm < 0.5
-                  ? "À moins de 1 km"
-                  : `À ${Math.round(distanceKm)} km`}
-              </span>
-            )}
-          </div>
-
+        <div className="card-content">
           <div className="meta-row">
             {localisation && (
               <span className="location">
@@ -77,17 +75,25 @@ const One = ({
                 {capitalizeFirstLetter(localisation)}
               </span>
             )}
-            {deliveryAvailable && (
-              <span className="delivery">
-                <Truck size={15} aria-hidden="true" />
-                Livraison
-              </span>
-            )}
+            <span
+              className={`service ${
+                deliveryAvailable ? "delivery" : "pickup"
+              }`}
+            >
+              <Truck size={15} aria-hidden="true" />
+              {deliveryAvailable ? "Livraison" : "Retrait sur place"}
+            </span>
           </div>
 
           <span className="card-footer">
-            Découvrir la fiche
-            <ArrowUpRight size={17} aria-hidden="true" />
+            <span>
+              {saveur
+                ? capitalizeFirstLetter(saveur)
+                : "Saveur non renseignée"}
+            </span>
+            <span className="arrow-circle">
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </span>
           </span>
         </div>
       </button>
@@ -96,13 +102,13 @@ const One = ({
         type="button"
         className="share-card"
         aria-label={`Partager la fiche de ${displayName}`}
+        title="Partager la fiche"
         onClick={(event) => {
           event.stopPropagation();
           actionShare(id, displayName);
         }}
       >
-        <Share2 size={17} aria-hidden="true" />
-        <span>Partager</span>
+        <Share2 size={18} aria-hidden="true" />
       </button>
     </StyledOne>
   );
@@ -113,24 +119,24 @@ export default One;
 const StyledOne = styled.article`
   position: relative;
   display: flex;
-  width: min(100%, 330px);
-  max-width: 330px;
+  width: min(100%, 340px);
+  max-width: 340px;
   min-width: 0;
-  flex: 1 1 260px;
+  flex: 1 1 275px;
   overflow: hidden;
-  border: 1px solid #d5deea;
-  border-radius: 20px;
+  border: 1px solid #dce5ee;
+  border-radius: 23px;
   background: ${COLORS.white};
-  box-shadow: 0 9px 24px rgba(31, 64, 104, 0.12);
+  box-shadow: 0 10px 28px rgba(31, 64, 104, 0.12);
   transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    border-color 180ms ease;
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
 
   &:hover {
-    transform: translateY(-4px);
-    border-color: ${COLORS.second};
-    box-shadow: 0 16px 32px rgba(31, 64, 104, 0.18);
+    transform: translateY(-5px);
+    border-color: rgba(39, 142, 165, 0.6);
+    box-shadow: 0 18px 38px rgba(31, 64, 104, 0.2);
   }
 
   .open-card {
@@ -154,24 +160,24 @@ const StyledOne = styled.article`
     outline-offset: -3px;
   }
 
-  .img {
+  .cover {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1.3;
     overflow: hidden;
-    background: ${COLORS.Fond};
+    background: linear-gradient(140deg, #1f4068, #278ea5);
 
     > img {
       display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 240ms ease;
+      transition: transform 350ms ease;
     }
   }
 
-  .open-card:hover .img > img {
-    transform: scale(1.045);
+  .open-card:hover .cover > img {
+    transform: scale(1.05);
   }
 
   .image-placeholder {
@@ -181,107 +187,109 @@ const StyledOne = styled.article`
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    background: linear-gradient(140deg, #1f4068, #278ea5);
+    gap: 9px;
     color: ${COLORS.yellow};
 
     span {
       color: ${COLORS.white};
       font-size: 0.9rem;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
     }
   }
 
-  .image-flavor {
+  .cover-shade {
     position: absolute;
-    bottom: 12px;
-    left: 12px;
-    max-width: calc(100% - 24px);
-    overflow: hidden;
-    padding: 6px 10px;
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    inset: 20% 0 0;
+    background: linear-gradient(
+      180deg,
+      rgba(11, 26, 45, 0) 0%,
+      rgba(11, 26, 45, 0.18) 35%,
+      rgba(11, 26, 45, 0.86) 100%
+    );
+    pointer-events: none;
+  }
+
+  .distance {
+    position: absolute;
+    z-index: 1;
+    top: 14px;
+    left: 14px;
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
     border-radius: 999px;
-    background: rgba(20, 44, 77, 0.88);
-    color: ${COLORS.white};
-    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.94);
+    color: #167747;
+    font-size: 0.74rem;
     font-weight: 800;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(11, 26, 45, 0.12);
     backdrop-filter: blur(8px);
+  }
+
+  .cover-copy {
+    position: absolute;
+    z-index: 1;
+    right: 16px;
+    bottom: 17px;
+    left: 16px;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+
+    strong {
+      width: 100%;
+      color: ${COLORS.white};
+      font-size: clamp(1.15rem, 4vw, 1.4rem);
+      font-weight: 800;
+      line-height: 1.2;
+      text-shadow: 0 2px 9px rgba(0, 0, 0, 0.3);
+      overflow-wrap: anywhere;
+    }
   }
 
   .share-card {
     position: absolute;
-    z-index: 1;
-    top: 12px;
-    right: 12px;
-    display: inline-flex;
-    min-height: 38px;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 0 12px;
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    border-radius: 999px;
-    background: ${COLORS.white};
+    z-index: 2;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.76);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
     color: ${COLORS.main};
-    box-shadow: 0 5px 16px rgba(20, 44, 77, 0.22);
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 800;
+    box-shadow: 0 5px 16px rgba(11, 26, 45, 0.2);
     cursor: pointer;
+    backdrop-filter: blur(8px);
     transition:
+      transform 160ms ease,
       background-color 160ms ease,
-      color 160ms ease,
-      transform 160ms ease;
+      color 160ms ease;
 
     &:hover {
-      transform: translateY(-1px);
+      transform: translateY(-2px) scale(1.04);
       background: ${COLORS.main};
       color: ${COLORS.white};
     }
   }
 
-  .box-content {
+  .card-content {
     display: flex;
     width: 100%;
     min-width: 0;
     flex: 1;
     flex-direction: column;
-    gap: 13px;
-    padding: 16px;
-  }
-
-  .title-row {
-    display: flex;
-    min-width: 0;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-
-    strong {
-      min-width: 0;
-      color: ${COLORS.main};
-      font-size: 1.05rem;
-      font-weight: 800;
-      line-height: 1.35;
-      overflow-wrap: anywhere;
-    }
-  }
-
-  .distance {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    padding: 6px 9px;
-    border: 1px solid rgba(33, 191, 115, 0.24);
-    border-radius: 999px;
-    background: #e8f8ef;
-    color: #167747;
-    font-size: 0.72rem;
-    font-weight: 800;
-    white-space: nowrap;
+    gap: 15px;
+    padding: 15px 16px 16px;
   }
 
   .meta-row {
@@ -293,58 +301,76 @@ const StyledOne = styled.article`
   }
 
   .location,
-  .delivery {
+  .service {
     display: inline-flex;
     min-width: 0;
+    min-height: 34px;
     align-items: center;
-    gap: 5px;
-    padding: 7px 9px;
-    border-radius: 9px;
+    gap: 6px;
+    padding: 0 10px;
+    border-radius: 10px;
     font-size: 0.78rem;
     font-weight: 700;
     line-height: 1.25;
     overflow-wrap: anywhere;
+
+    svg {
+      flex: 0 0 auto;
+    }
   }
 
   .location {
-    background: #eef3f8;
+    border: 1px solid #e1e8ef;
+    background: #f4f7fa;
     color: #42566f;
+
+    svg {
+      color: ${COLORS.main};
+    }
   }
 
-  .location svg {
-    flex: 0 0 auto;
-    color: ${COLORS.main};
+  .service.delivery {
+    border: 1px solid #ccebd9;
+    background: #effaf3;
+    color: #167747;
   }
 
-  .delivery {
-    background: #e8f7f5;
-    color: #147c75;
-  }
-
-  .delivery svg {
-    flex: 0 0 auto;
+  .service.pickup {
+    border: 1px solid #d9e8ee;
+    background: #f0f7fa;
+    color: #426170;
   }
 
   .card-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
     margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid #e4eaf1;
+    padding-top: 13px;
+    border-top: 1px solid #e8edf2;
     color: ${COLORS.main};
-    font-size: 0.83rem;
+    font-size: 0.84rem;
     font-weight: 800;
 
-    svg {
+    .arrow-circle {
+      display: grid;
+      width: 34px;
+      height: 34px;
       flex: 0 0 auto;
-      transition: transform 160ms ease;
+      place-items: center;
+      border-radius: 50%;
+      background: ${COLORS.yellow};
+      color: ${COLORS.main};
+      transition:
+        transform 180ms ease,
+        background-color 180ms ease;
     }
   }
 
-  .open-card:hover .card-footer svg {
+  .open-card:hover .arrow-circle {
     transform: translate(2px, -2px);
+    background: #ffdf67;
   }
 
   @media screen and (max-width: 450px) {
@@ -352,24 +378,40 @@ const StyledOne = styled.article`
     max-width: 380px;
     flex: 0 1 auto;
 
-    .box-content {
-      gap: 11px;
-      padding: 14px;
+    .cover {
+      aspect-ratio: 1.42;
+    }
+
+    .cover-copy {
+      right: 14px;
+      bottom: 14px;
+      left: 14px;
+    }
+
+    .distance {
+      top: 11px;
+      left: 11px;
     }
 
     .share-card {
-      top: 10px;
-      right: 10px;
-      min-height: 36px;
-      padding: 0 10px;
+      top: 11px;
+      right: 11px;
+      width: 40px;
+      height: 40px;
+    }
+
+    .card-content {
+      gap: 12px;
+      padding: 13px 14px 14px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
 
-    .img > img,
-    .card-footer svg {
+    .cover > img,
+    .card-footer .arrow-circle,
+    .share-card {
       transition: none;
     }
   }
