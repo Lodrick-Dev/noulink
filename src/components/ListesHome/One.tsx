@@ -86,7 +86,7 @@ const One = ({
           </div>
 
           <span className="card-footer">
-            <span>
+            <span className="card-flavor">
               {saveur
                 ? capitalizeFirstLetter(saveur)
                 : "Saveur non renseignée"}
@@ -352,6 +352,19 @@ const StyledOne = styled.article`
     color: ${COLORS.main};
     font-size: 0.84rem;
     font-weight: 800;
+
+    .card-flavor {
+      display: inline-flex;
+      max-width: calc(100% - 44px);
+      min-height: 32px;
+      align-items: center;
+      padding: 0 12px;
+      border: 1px solid #e8c643;
+      border-radius: 999px;
+      background: ${COLORS.yellow};
+      color: ${COLORS.main};
+      overflow-wrap: anywhere;
+    }
 
     .arrow-circle {
       display: grid;
