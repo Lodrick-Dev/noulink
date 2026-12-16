@@ -822,6 +822,10 @@ const StyledDashboard = styled.div`
   }
 
   .editor-section {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     scroll-margin-top: 90px;
     padding: 24px;
     border: 1px solid #bdcbd9;
@@ -868,15 +872,28 @@ const StyledDashboard = styled.div`
 
   .profile-layout {
     display: grid;
-    grid-template-columns: minmax(230px, 0.78fr) minmax(0, 1.4fr);
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.4fr);
     align-items: start;
     gap: 16px;
   }
 
   .profile-column {
     display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     flex-direction: column;
     gap: 16px;
+  }
+
+  .profile-layout > *,
+  .content-layout > * {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .editor-card,
@@ -887,6 +904,12 @@ const StyledDashboard = styled.div`
     border-radius: 17px;
     background: ${COLORS.Carte};
     box-shadow: 0 8px 20px rgba(31, 64, 104, 0.1);
+  }
+
+  .editor-card {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .profile-photo-card,
@@ -982,6 +1005,8 @@ const StyledDashboard = styled.div`
 
   .content-layout {
     display: grid;
+    width: 100%;
+    min-width: 0;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: stretch;
     gap: 16px;
@@ -1163,7 +1188,7 @@ const StyledDashboard = styled.div`
 
     .profile-layout,
     .content-layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .section-jumps {
