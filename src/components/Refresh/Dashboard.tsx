@@ -276,7 +276,7 @@ const Dashboard = ({
             ) : (
               <button
                 type="button"
-                className="button-primary"
+                className="button-primary button-unlock"
                 onClick={() => setPopToPay(true)}
               >
                 <LockKeyholeOpen size={17} aria-hidden="true" />
@@ -543,12 +543,12 @@ const StyledDashboard = styled.div`
     justify-content: space-between;
     gap: 28px;
     padding: clamp(22px, 4vw, 36px);
-    border: 1px solid rgba(31, 64, 104, 0.08);
+    border: 1px solid #142c4d;
     border-radius: 22px;
     background:
-      radial-gradient(circle at 100% 0%, rgba(39, 142, 165, 0.12), transparent 22rem),
-      ${COLORS.Carte};
-    box-shadow: 0 10px 30px rgba(31, 64, 104, 0.06);
+      radial-gradient(circle at 95% 0%, rgba(39, 142, 165, 0.38), transparent 24rem),
+      linear-gradient(120deg, #142c4d 0%, ${COLORS.main} 64%, #185d74 100%);
+    box-shadow: 0 16px 36px rgba(20, 44, 77, 0.2);
   }
 
   .welcome-copy {
@@ -559,7 +559,7 @@ const StyledDashboard = styled.div`
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: ${COLORS.second};
+    color: ${COLORS.yellow};
     font-size: 0.8rem;
     font-weight: 800;
     letter-spacing: 0.07em;
@@ -568,7 +568,7 @@ const StyledDashboard = styled.div`
 
   .welcome-copy h2 {
     margin: 12px 0 8px;
-    color: ${COLORS.main};
+    color: ${COLORS.white};
     font-size: clamp(1.45rem, 3vw, 2rem);
     letter-spacing: -0.035em;
   }
@@ -576,7 +576,7 @@ const StyledDashboard = styled.div`
   .welcome-copy > p {
     max-width: 620px;
     margin: 0;
-    color: ${COLORS.TexteSecondaire};
+    color: rgba(253, 253, 253, 0.82);
     line-height: 1.6;
   }
 
@@ -590,11 +590,11 @@ const StyledDashboard = styled.div`
   }
 
   .login-email span {
-    color: ${COLORS.TexteSecondaire};
+    color: rgba(253, 253, 253, 0.72);
   }
 
   .login-email strong {
-    color: ${COLORS.Texte};
+    color: ${COLORS.white};
     font-weight: 700;
   }
 
@@ -628,9 +628,21 @@ const StyledDashboard = styled.div`
   }
 
   .welcome-actions .button-primary {
-    border-color: ${COLORS.main};
-    background: ${COLORS.main};
-    color: ${COLORS.white};
+    border-color: ${COLORS.yellow};
+    background: ${COLORS.yellow};
+    color: ${COLORS.main};
+  }
+
+  .welcome-actions .button-unlock {
+    border: 2px solid #fff0a6;
+    background: ${COLORS.yellow};
+    color: ${COLORS.main};
+    box-shadow: 0 0 0 3px rgba(244, 211, 94, 0.2), 0 8px 20px rgba(0, 0, 0, 0.18);
+  }
+
+  .welcome-actions .button-unlock:hover:not(:disabled) {
+    background: #ffdf67;
+    box-shadow: 0 0 0 4px rgba(244, 211, 94, 0.28), 0 10px 24px rgba(0, 0, 0, 0.22);
   }
 
   .welcome-actions button:hover:not(:disabled) {
@@ -663,10 +675,31 @@ const StyledDashboard = styled.div`
     align-items: flex-start;
     gap: 12px;
     padding: 18px;
-    border: 1px solid ${COLORS.Bordure};
+    border: 1px solid #bdcbd9;
+    border-top: 5px solid ${COLORS.main};
     border-radius: 17px;
     background: ${COLORS.Carte};
-    box-shadow: 0 5px 18px rgba(31, 64, 104, 0.035);
+    box-shadow: 0 8px 20px rgba(31, 64, 104, 0.09);
+  }
+
+  .status-card:nth-child(1) {
+    border-top-color: #b38700;
+    background: linear-gradient(145deg, #fff5c9, #ffffff 78%);
+  }
+
+  .status-card:nth-child(2) {
+    border-top-color: #147c95;
+    background: linear-gradient(145deg, #e1f4f8, #ffffff 78%);
+  }
+
+  .status-card:nth-child(3) {
+    border-top-color: #16834d;
+    background: linear-gradient(145deg, #e3f7eb, #ffffff 78%);
+  }
+
+  .status-card:nth-child(4) {
+    border-top-color: #395f9b;
+    background: linear-gradient(145deg, #e8eefb, #ffffff 78%);
   }
 
   .status-icon {
@@ -729,15 +762,20 @@ const StyledDashboard = styled.div`
 
   .status-action {
     margin-top: 10px;
-    padding: 0;
+    padding: 8px 10px;
     border: 0;
-    background: transparent;
-    color: ${COLORS.main};
+    border-radius: 8px;
+    background: ${COLORS.main};
+    color: ${COLORS.white};
     font: inherit;
     font-size: 0.78rem;
     font-weight: 800;
     text-align: left;
     cursor: pointer;
+  }
+
+  .status-action:hover:not(:disabled) {
+    background: #142c4d;
   }
 
   .status-action:disabled {
@@ -781,13 +819,20 @@ const StyledDashboard = styled.div`
 
   .editor-section {
     scroll-margin-top: 90px;
+    padding: 24px;
+    border: 1px solid #bdcbd9;
+    border-radius: 21px;
+    background: #e8eef5;
+    box-shadow: 0 9px 24px rgba(31, 64, 104, 0.07);
   }
 
   .section-heading {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 13px;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #bdcbd9;
   }
 
   .section-heading > span {
@@ -797,8 +842,8 @@ const StyledDashboard = styled.div`
     flex: 0 0 auto;
     place-items: center;
     border-radius: 12px;
-    background: rgba(39, 142, 165, 0.1);
-    color: ${COLORS.second};
+    background: ${COLORS.main};
+    color: ${COLORS.white};
     font-size: 0.78rem;
     font-weight: 800;
   }
@@ -834,10 +879,27 @@ const StyledDashboard = styled.div`
   .account-section {
     min-width: 0;
     padding: 20px;
-    border: 1px solid ${COLORS.Bordure};
+    border: 1px solid #b9c8d8;
     border-radius: 17px;
     background: ${COLORS.Carte};
-    box-shadow: 0 5px 18px rgba(31, 64, 104, 0.035);
+    box-shadow: 0 8px 20px rgba(31, 64, 104, 0.1);
+  }
+
+  .profile-photo-card,
+  .gallery-card {
+    border-top: 5px solid ${COLORS.second};
+  }
+
+  .tag-card {
+    border-top: 5px solid ${COLORS.green};
+  }
+
+  .business-card {
+    border-top: 5px solid #b38700;
+  }
+
+  .contact-card {
+    border-top: 5px solid ${COLORS.purple};
   }
 
   .card-heading {
@@ -1017,9 +1079,10 @@ const StyledDashboard = styled.div`
 
   .preview-placeholder {
     padding: 20px;
-    border: 1px solid ${COLORS.Bordure};
+    border: 1px solid #b9c8d8;
     border-radius: 17px;
     background: ${COLORS.Carte};
+    box-shadow: 0 8px 20px rgba(31, 64, 104, 0.1);
   }
 
   .preview-placeholder {
@@ -1027,14 +1090,15 @@ const StyledDashboard = styled.div`
   }
 
   .menu-section > section {
-    border: 1px solid ${COLORS.Bordure};
+    border: 1px solid #b9c8d8;
     border-radius: 17px;
     background: ${COLORS.Carte};
-    box-shadow: 0 5px 18px rgba(31, 64, 104, 0.035);
+    box-shadow: 0 8px 20px rgba(31, 64, 104, 0.1);
   }
 
   .account-section {
     padding: 22px;
+    border-top: 5px solid ${COLORS.red};
   }
 
   .account-section > .card-heading {
@@ -1066,9 +1130,10 @@ const StyledDashboard = styled.div`
 
   .admin-section {
     overflow: hidden;
-    border: 1px solid ${COLORS.Bordure};
+    border: 1px solid #b9c8d8;
     border-radius: 16px;
     background: ${COLORS.Carte};
+    box-shadow: 0 8px 20px rgba(31, 64, 104, 0.1);
   }
 
   @media screen and (max-width: 1000px) {
@@ -1137,6 +1202,11 @@ const StyledDashboard = styled.div`
     .account-section {
       padding: 16px;
       border-radius: 14px;
+    }
+
+    .editor-section {
+      padding: 16px;
+      border-radius: 16px;
     }
 
     .business-card {

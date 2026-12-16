@@ -78,8 +78,8 @@ const StyledSellerWorkspace = styled.section`
   min-height: calc(100vh - 64px);
   padding: 28px clamp(16px, 4vw, 48px) 64px;
   background:
-    radial-gradient(circle at 95% 0%, rgba(39, 142, 165, 0.08), transparent 28rem),
-    ${COLORS.Fond};
+    radial-gradient(circle at 95% 0%, rgba(39, 142, 165, 0.16), transparent 28rem),
+    #e8eef5;
 
   .workspace-inner {
     width: min(100%, 1280px);
@@ -130,7 +130,13 @@ const StyledSellerWorkspace = styled.section`
     align-items: flex-end;
     justify-content: space-between;
     gap: 24px;
-    margin-bottom: 24px;
+    margin-bottom: 22px;
+    padding: 22px 24px;
+    border: 1px solid #bdcbd9;
+    border-left: 6px solid ${COLORS.second};
+    border-radius: 17px;
+    background: ${COLORS.Carte};
+    box-shadow: 0 9px 22px rgba(31, 64, 104, 0.09);
   }
 
   .page-copy h1 {
@@ -158,10 +164,10 @@ const StyledSellerWorkspace = styled.section`
     gap: 5px;
     max-width: 100%;
     padding: 5px;
-    border: 1px solid ${COLORS.Bordure};
+    border: 2px solid #bdcbd9;
     border-radius: 14px;
     background: ${COLORS.Carte};
-    box-shadow: 0 4px 14px rgba(31, 64, 104, 0.04);
+    box-shadow: 0 7px 18px rgba(31, 64, 104, 0.09);
   }
 
   .workspace-nav a {
@@ -219,6 +225,7 @@ const StyledSellerWorkspace = styled.section`
       align-items: stretch;
       flex-direction: column;
       gap: 16px;
+      padding: 18px;
     }
 
     .page-actions {
