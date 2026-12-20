@@ -1,13 +1,22 @@
 import styled, { keyframes } from "styled-components";
-import COLORS from "../../Styles/Styles";
-import AbonnementCard from "./AbonnementCard";
-import FreeYearAbonnementCard from "./FreeYearAbonnementCard";
-import { LockKeyhole, LockKeyholeOpen, ShieldCheck } from "lucide-react";
+import {
+  BadgeCheck,
+  CreditCard,
+  LockKeyhole,
+  LockKeyholeOpen,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { Dynamic } from "../../Context/ContextDynamique";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { useState } from "react";
 import Loading from "../Loading/Loading";
+import AbonnementCard from "./AbonnementCard";
+import FreeYearAbonnementCard from "./FreeYearAbonnementCard";
+import COLORS from "../../Styles/Styles";
+
 const PopPay = () => {
   const { setPopToPay, userAuth, token } = Dynamic();
   const [waiting, setWaiting] = useState(false);
@@ -15,267 +24,525 @@ const PopPay = () => {
   const [isCheckedCGU, setIsCheckedCGU] = useState(false);
   const [acceptCGU, setAcceptCGU] = useState(false);
 
-  // Gestion du changement de la checkbox
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsChecked(e.target.checked);
-  };
-  const handleChangeCGU = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsCheckedCGU(e.target.checked);
-  };
-  const handleAcceptCGU = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setAcceptCGU(e.target.checked);
-  };
-  //création de ssion checkout
   const createSessionCheckout = async () => {
     if (!isChecked || !isCheckedCGU || !acceptCGU) {
       toast.warning(
-        "Vous devez accepter la renonciation et les CGU/CGV avant de continuer.",
+        "Vous devez accepter les conditions et la renonciation avant de continuer.",
       );
-      return; // stoppe la création de session
+      return;
     }
     if (!userAuth?.id) {
-      return toast.error("Un identifiant est nécessaire");
+      toast.error("Un identifiant est nécessaire");
+      return;
     }
-    if (!userAuth?.email) {
-      return toast.error("Un email est nécessaire");
+    if (!userAuth.email) {
+      toast.error("Un email est nécessaire");
+      return;
     }
     if (!token) {
-      return toast.error("Aucun token en cours...");
+      toast.error("Aucun token en cours...");
+      return;
     }
-    setWaiting(true);
 
+    setWaiting(true);
     try {
       const res = await axios({
         method: "post",
         url: `${import.meta.env.VITE_APP_API}stripe/create-checkout-session`,
         withCredentials: true,
-        data: { email: userAuth?.email, id: userAuth?.id },
+        data: { email: userAuth.email, id: userAuth.id },
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log("Réponse API :", res.data);
-      const sessionUrl = res.data; // supposons que l’API renvoie juste l’URL
 
-      // Vérifier si c’est bien un lien
-      const isValidUrl =
-        typeof sessionUrl === "string" && sessionUrl.startsWith("http");
-      if (isValidUrl) {
-        alert("Vous allez être redirigé vers un paiement sécurisé !");
-        window.location.href = sessionUrl; // redirection
-      } else {
-        setWaiting(false);
-        console.error("La réponse n'est pas un lien valide :", sessionUrl);
+      const sessionUrl = res.data;
+      if (typeof sessionUrl !== "string" || !sessionUrl.startsWith("http")) {
+        console.error("La réponse de paiement Stripe est invalide :", res.data);
         toast.error(
-          "Une erreur est survenue, impossible de créer le paiement.",
+          "Impossible de créer le paiement sécurisé. Veuillez réessayer.",
         );
+        setWaiting(false);
+        return;
       }
-    } catch (error: any) {
-      setWaiting(false);
-      console.error("Erreur API :", error.response?.data || error.message);
+
+      window.location.href = sessionUrl;
+    } catch (error: unknown) {
+      console.error("Erreur lors de la création du paiement Stripe :", error);
       toast.error(
-        error.response?.data?.message || "Erreur lors de l'appel API",
+        axios.isAxiosError(error)
+          ? error.response?.data?.message ||
+              "Une erreur est survenue lors de la création du paiement."
+          : "Une erreur est survenue lors de la création du paiement.",
       );
+      setWaiting(false);
     }
   };
 
   return (
     <StyledPopPay onClick={() => setPopToPay(false)}>
-      <div className="slideUp">
-        <div className="all-el" onClick={(e) => e.stopPropagation()}>
-          <FreeYearAbonnementCard />
-          <AbonnementCard />
-          <div className="consentement">
-            <h3>
-              Profil bloqué <LockKeyhole />{" "}
-            </h3>
-            <div className="legals">
-              <input
-                type="checkbox"
-                checked={isChecked}
-                onChange={handleChange}
-              />
-              <strong>
-                « Je confirme que mon profil sera activé immédiatement après
-                paiement et que je renonce à mon droit de rétractation (art.
-                L221-28 du Code de la Consommation). »
-              </strong>
+      <div
+        className="offer-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="offer-dialog-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="close-dialog"
+          aria-label="Fermer les offres"
+          onClick={() => setPopToPay(false)}
+        >
+          <X size={21} aria-hidden="true" />
+        </button>
+
+        <header className="dialog-heading">
+          <span className="heading-label">
+            <LockKeyhole size={15} aria-hidden="true" />
+            Activation du profil
+          </span>
+          <h2 id="offer-dialog-title">Choisissez votre offre</h2>
+        </header>
+
+        <div className="offer-options">
+          <section className="offer-option free-option">
+            <div className="option-heading">
+              <span className="option-label">
+                <Sparkles size={15} aria-hidden="true" />
+                Option 1 · Gratuite
+              </span>
+              <h3>1 an offert</h3>
+              <p>
+                Aucun paiement demandé. Activez l’offre directement avec le
+                bouton de la carte.
+              </p>
             </div>
-            <div className="legals-cgu-v">
-              <input
-                type="checkbox"
-                checked={isCheckedCGU}
-                onChange={handleChangeCGU}
-              />
-              <strong>
-                « Je déclare avoir lu et accepté les Conditions Générales
-                d’Utilisation (CGU) et les Conditions Générales de Vente (CGV)
-                de Nou Link. »
-              </strong>
+            <FreeYearAbonnementCard />
+          </section>
+
+          <section className="offer-option paid-option">
+            <div className="option-heading">
+              <span className="option-label">
+                <CreditCard size={15} aria-hidden="true" />
+                Option 2 · Payante
+              </span>
+              <h3>Abonnement annuel</h3>
+              <p>
+                Choisissez le Pack Découverte et réglez votre abonnement via
+                Stripe.
+              </p>
             </div>
-            <div className="legals-cgu-v">
-              <input
-                type="checkbox"
-                checked={acceptCGU}
-                onChange={handleAcceptCGU}
-              />
-              <strong>
-                « Je confirme que les spécialités publiées sur mon profil
-                concernent exclusivement la Guyane, la Guadeloupe, la Martinique
-                ou Mayotte. J’ai pris connaissance que tout autre contenu pourra
-                entraîner la désactivation du profil sans remboursement. Voir
-                les cgv et cgu »
-              </strong>
-            </div>
-            {waiting && (
-              <div className="wait">
-                <Loading />
-              </div>
-            )}
-            {!waiting && (
-              <button onClick={() => createSessionCheckout()}>
-                Débloquer <LockKeyholeOpen />{" "}
+
+            <AbonnementCard />
+
+            <div className="paid-consent">
+              <h4>Conditions de l’offre payante</h4>
+              <label className="legal-row">
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={(event) => setIsChecked(event.target.checked)}
+                />
+                <span>
+                  Je confirme que mon profil sera activé immédiatement après
+                  paiement et je renonce à mon droit de rétractation (art.
+                  L221-28 du Code de la Consommation).
+                </span>
+              </label>
+              <label className="legal-row">
+                <input
+                  type="checkbox"
+                  checked={isCheckedCGU}
+                  onChange={(event) => setIsCheckedCGU(event.target.checked)}
+                />
+                <span>
+                  J’ai lu et j’accepte les Conditions Générales d’Utilisation
+                  (CGU) et de Vente (CGV) de Nou Link.
+                </span>
+              </label>
+              <label className="legal-row">
+                <input
+                  type="checkbox"
+                  checked={acceptCGU}
+                  onChange={(event) => setAcceptCGU(event.target.checked)}
+                />
+                <span>
+                  Je confirme que mes spécialités concernent la Guyane, la
+                  Guadeloupe, la Martinique ou Mayotte.
+                </span>
+              </label>
+
+              <button
+                type="button"
+                className="stripe-button"
+                onClick={createSessionCheckout}
+                disabled={waiting}
+              >
+                {waiting ? (
+                  <>
+                    <Loading />
+                    Préparation du paiement…
+                  </>
+                ) : (
+                  <>
+                    <LockKeyholeOpen size={19} aria-hidden="true" />
+                    Je continue
+                  </>
+                )}
               </button>
-            )}
-            <p>
-              Paiement sécurisé via Stripe <ShieldCheck />
-            </p>
-          </div>
+              <p className="secure-payment">
+                <ShieldCheck size={16} aria-hidden="true" />
+                Paiement sécurisé via Stripe
+              </p>
+            </div>
+          </section>
         </div>
+        <p className="dialog-footer">
+          <BadgeCheck size={16} aria-hidden="true" />
+          Vous pourrez choisir l’autre offre plus tard si votre situation
+          change.
+        </p>
       </div>
     </StyledPopPay>
   );
 };
 
 export default PopPay;
+
 const slideUp = keyframes`
-  0% {
+  from {
     opacity: 0;
-    transform: translateY(80px) scale(0.98);
+    transform: translateY(28px) scale(0.99);
   }
 
-  100% {
+  to {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
 `;
+
 const StyledPopPay = styled.section`
-  background: #5b5a5a88;
-  height: 100svh;
-  width: 100%;
   position: fixed;
   z-index: 50;
-  top: 0px;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  overflow-x: scroll;
-  .slideUp {
-    margin: 50px auto;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 28px;
+  background: rgba(15, 30, 48, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  .offer-dialog {
+    position: relative;
+    width: min(1240px, 100%);
+    box-sizing: border-box;
+    margin: auto;
+    padding: clamp(22px, 3vw, 38px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 26px;
+    background:
+      radial-gradient(
+        circle at 0% 0%,
+        rgba(39, 142, 165, 0.08),
+        transparent 25rem
+      ),
+      #f3f6fa;
+    box-shadow: 0 28px 90px rgba(6, 20, 38, 0.35);
+    animation: ${slideUp} 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .close-dialog {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid ${COLORS.Bordure};
+    border-radius: 50%;
+    background: ${COLORS.white};
+    color: ${COLORS.main};
+    cursor: pointer;
+
+    &:hover {
+      background: ${COLORS.main};
+      color: ${COLORS.white};
+    }
+
+    &:focus-visible {
+      outline: 3px solid ${COLORS.second};
+      outline-offset: 2px;
+    }
+  }
+
+  .dialog-heading {
+    max-width: 720px;
+    margin: 0 auto 28px;
+    text-align: center;
+
+    .heading-label {
+      display: inline-flex;
+      min-height: 31px;
+      align-items: center;
+      gap: 7px;
+      padding: 0 11px;
+      border: 1px solid #d5e0eb;
+      border-radius: 999px;
+      background: ${COLORS.white};
+      color: ${COLORS.main};
+      font-size: 0.73rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 13px 0 8px;
+      color: ${COLORS.main};
+      font-family: Georgia, serif;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      letter-spacing: -0.045em;
+      line-height: 1.1;
+    }
+
+    p {
+      margin: 0;
+      color: ${COLORS.TexteSecondaire};
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    strong {
+      color: #806000;
+    }
+  }
+
+  .offer-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+  }
+
+  .offer-option {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #d6e0ea;
+    border-radius: 21px;
+    background: ${COLORS.white};
+    box-shadow: 0 10px 28px rgba(31, 64, 104, 0.08);
+
+    > :not(.option-heading) {
+      width: min(100%, 410px);
+      margin-right: auto;
+      margin-left: auto;
+    }
+  }
+
+  .free-option {
+    border: 2px solid #e2bc37;
+    background: linear-gradient(155deg, #fffdf3, #fff);
+    box-shadow: 0 12px 32px rgba(184, 141, 0, 0.11);
+  }
+
+  .paid-option {
+    border: 2px solid #c9d6e5;
+  }
+
+  .option-heading {
+    max-width: 410px;
+    margin: 0 auto 14px;
+
+    .option-label {
+      display: inline-flex;
+      min-height: 29px;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #eaf1f8;
+      color: ${COLORS.main};
+      font-size: 0.69rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    h3 {
+      margin: 10px 0 4px;
+      color: ${COLORS.main};
+      font-size: 1.1rem;
+      font-weight: 850;
+    }
+
+    p {
+      margin: 0;
+      color: ${COLORS.TexteSecondaire};
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+  }
+
+  .free-option .option-label {
+    background: #fff0a6;
+    color: #715400;
+  }
+
+  .paid-consent {
+    margin-top: 16px;
+    padding: 17px;
+    border: 1px solid #d8e2ec;
+    border-radius: 16px;
+    background: #f7f9fc;
+
+    h4 {
+      margin: 0 0 13px;
+      color: ${COLORS.main};
+      font-size: 0.9rem;
+    }
+  }
+
+  .legal-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 10px 0;
+    color: #41536a;
+    font-size: 0.74rem;
+    line-height: 1.5;
+
+    input {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      margin: 1px 0 0;
+      accent-color: ${COLORS.main};
+    }
+  }
+
+  .stripe-button {
+    display: flex;
+    width: 100%;
+    min-height: 49px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 16px;
+    padding: 11px 15px;
+    border: 0;
+    border-radius: 12px;
     background: ${COLORS.main};
-    /* background: red; */
-    width: 70%;
-    border-radius: 20px;
-    padding: 10px;
-    animation: ${slideUp} 450ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: transform, opacity;
-    .all-el {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-evenly;
-      .consentement {
-        margin: 20px auto;
-        max-width: 50%;
-        min-width: 50%;
-        max-height: 500px;
-        min-height: 500px;
-        background: ${COLORS.second};
-        padding: 20px;
-        border-radius: 20px;
-        h3 {
-          text-align: center;
-          color: ${COLORS.yellow};
-          font-size: 2em;
-          text-decoration: underline;
-          margin-bottom: 10px;
-        }
-        .legals,
-        .legals-cgu-v {
-          display: flex;
-          /* flex-direction: column; */
-          margin-bottom: 10px;
-          input {
-            /* width: 25px;
-            height: 25px;
-            margin: 5px auto; */
-            cursor: pointer;
-            margin: 10px;
-          }
-          strong {
-            display: block;
-            text-align: center;
-            color: ${COLORS.white};
-            font-size: 0.8em;
-            border-bottom: solid 1px ${COLORS.white};
-          }
-        }
-        .legals-cgu-v {
-        }
-        .wait {
-          display: flex;
-          justify-content: center;
-        }
-        button {
-          padding: 10px 50px;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          font-size: 2em;
-          margin: 20px auto 0px;
-          border-radius: 15px;
-          outline: none;
-          border: none;
-          cursor: pointer;
-          transition: 0.3s;
-          background: ${COLORS.main};
-          color: ${COLORS.white};
-          box-shadow: 1px 5px 10px ${COLORS.main};
-        }
-        button:hover {
-          transition: 0.3s;
-          background: ${COLORS.green};
-          color: ${COLORS.white};
-          transform: scale(1.1);
-          box-shadow: 1px 5px 10px ${COLORS.main};
-        }
-        p {
-          margin-top: 20px;
-          text-align: center;
-          padding: 5px 0px;
-          color: ${COLORS.white};
-          background: ${COLORS.green};
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-      }
+    color: ${COLORS.white};
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+      transform 160ms ease,
+      background-color 160ms ease;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #163252;
+    }
+
+    &:focus-visible {
+      outline: 3px solid ${COLORS.yellow};
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+  }
+
+  .secure-payment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 11px 0 0;
+    color: ${COLORS.TexteSecondaire};
+    font-size: 0.72rem;
+
+    svg {
+      color: #16834d;
+    }
+  }
+
+  .dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 21px 0 0;
+    color: ${COLORS.TexteSecondaire};
+    font-size: 0.74rem;
+    text-align: center;
+
+    svg {
+      flex: 0 0 auto;
+      color: #16834d;
+    }
+  }
+
+  @media screen and (max-width: 760px) {
+    padding: 16px;
+
+    .offer-options {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 520px;
+      margin: 0 auto;
     }
   }
 
   @media screen and (max-width: 450px) {
-    display: flex;
-    justify-content: center;
-    .slideUp {
-      margin: 50px auto;
-      background: ${COLORS.main};
-      width: 95%;
-      overflow-x: scroll;
-      .all-el {
-        .consentement {
-          min-width: 100%;
-          max-height: 700px;
-          min-height: 700px;
-        }
-      }
+    padding: 8px;
+
+    .offer-dialog {
+      padding: 58px 12px 18px;
+      border-radius: 19px;
+    }
+
+    .close-dialog {
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+    }
+
+    .dialog-heading {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .offer-option {
+      padding: 12px;
+      border-radius: 17px;
+    }
+
+    .paid-consent {
+      padding: 13px;
+    }
+
+    .dialog-footer {
+      align-items: flex-start;
+      justify-content: flex-start;
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .offer-dialog {
+      animation: none;
+    }
+
+    .stripe-button {
+      transition: none;
     }
   }
 `;

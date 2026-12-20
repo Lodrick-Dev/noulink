@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import COLORS from "../../Styles/Styles";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { Dynamic } from "../../Context/ContextDynamique";
@@ -13,6 +13,7 @@ const EmailConf = () => {
   const location = useLocation();
 
   const [loading, setLoading] = useState(false);
+  const confirmationHandled = useRef(false);
 
   const { token } = Dynamic();
 
@@ -35,6 +36,13 @@ const EmailConf = () => {
       });
 
       if (res.data) {
+        if (res.data.message === "Profil existe déjà") {
+          toast.info("Vous avez déjà un compte");
+          setLoading(true);
+          return;
+        }
+
+        confirmationHandled.current = true;
         toast.success(res.data.message);
 
         await getAccount();
@@ -52,13 +60,16 @@ const EmailConf = () => {
       return;
     }
 
+    if (confirmationHandled.current) return;
+
     if (accountType) {
       toast.info("Vous avez déjà un compte");
       setLoading(true);
       return;
     }
 
-    createSeller();
+    confirmationHandled.current = true;
+    void createSeller();
   }, [token, accountType, loadingAccount, location.pathname]);
 
   return (
