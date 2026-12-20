@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { Sparkles } from "lucide-react";
 import AbonnementCard from "../../components/AbonnementCard/AbonnementCard";
+import FreeYearAbonnementCard from "../../components/AbonnementCard/FreeYearAbonnementCard";
 import COLORS from "../../Styles/Styles";
 
 const PricingSection = () => (
@@ -27,7 +28,10 @@ const PricingSection = () => (
           tu gardes la main.
         </p>
       </div>
-      <AbonnementCard />
+      <div className="pricing-options">
+        <FreeYearAbonnementCard />
+        <AbonnementCard />
+      </div>
     </div>
   </Section>
 );
@@ -42,11 +46,19 @@ const Section = styled.section`
 
   .pricing-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 410px);
+    grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
     align-items: center;
-    gap: clamp(40px, 8vw, 100px);
-    max-width: 1080px;
+    gap: clamp(32px, 5vw, 70px);
+    max-width: 1280px;
     margin: 0 auto;
+  }
+
+  .pricing-options {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
   }
 
   .pricing-copy {
@@ -94,23 +106,31 @@ const Section = styled.section`
     line-height: 1.65;
   }
 
-  @media (max-width: 800px) {
+  @media (max-width: 900px) {
     padding: 78px 20px;
 
     .pricing-inner {
       grid-template-columns: 1fr;
       gap: 35px;
-      max-width: 520px;
+      max-width: 850px;
     }
 
     .pricing-copy {
       text-align: center;
+      margin: 0 auto;
     }
 
     .pricing-copy > .payment-context {
       margin-right: auto;
       margin-left: auto;
       text-align: left;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .pricing-options {
+      grid-template-columns: 1fr;
+      gap: 20px;
     }
   }
 `;

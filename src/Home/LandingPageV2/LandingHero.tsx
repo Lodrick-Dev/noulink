@@ -24,8 +24,7 @@ const LandingHero = () => {
           <p className="intro">
             Présente ton activité, tes plats et tes photos sur Nou Link. Ton
             profil aide les personnes qui recherchent des saveurs ultramarines
-            près de chez elles à te découvrir, te contacter ou passer commande
-            sur la plateforme.
+            près de chez elles à te découvrir.
           </p>
           <p className="seller-audience">
             Restaurant, traiteur, food truck ou cuisine à domicile : présente

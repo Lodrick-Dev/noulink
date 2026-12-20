@@ -14,30 +14,65 @@ import { Dynamic } from "../../Context/ContextDynamique";
 const ManagerAccount = () => {
   const [loading, setLoading] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const { setIsPremium, setToken, setUserAuth } = Dynamic();
+  const { setIsPremium, setToken, setUserAuth, token } = Dynamic();
   const nav = useNavigate();
   const deleteAccount = async () => {
-    if (window.confirm("Supprimer votre compte ? ")) {
-      setLoading(true);
-      try {
-        const res = await axios({
-          method: "delete",
-          url: `${import.meta.env.VITE_APP_API}restaurant/delete/${"mon d=id"}`,
+    if (!window.confirm("Supprimer votre compte ?")) return;
+    if (!token) {
+      toast.error("Votre session a expiré. Veuillez vous reconnecter.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await axios.delete(
+        `${import.meta.env.VITE_APP_API}restaurant/delete-account-supab`,
+        {
           withCredentials: true,
-        });
-        console.log(res);
-        if (res.data) {
-          setLoading(false);
-          if (res.data.succes) {
-            nav("/");
-          }
-          return toast.success(res.data.succes);
-        }
-      } catch (error) {
-        setLoading(false);
-        console.log(error);
-        return toast.error("Une erreur est survenue");
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      if (!res.data?.success) {
+        throw new Error(
+          res.data?.message || "La suppression du compte n’a pas abouti.",
+        );
       }
+
+      const { error: signOutError } = await supabase.auth.signOut({
+        scope: "local",
+      });
+      if (signOutError) {
+        console.error(
+          "Impossible de révoquer la session locale après suppression :",
+          signOutError,
+        );
+        for (const key of [
+          supabaseAuthStorageKey,
+          `${supabaseAuthStorageKey}-code-verifier`,
+          `${supabaseAuthStorageKey}-user`,
+        ]) {
+          localStorage.removeItem(key);
+        }
+      }
+
+      setUserAuth(null);
+      setToken("");
+      setIsPremium(false);
+      nav("/", { replace: true });
+      toast.success(res.data.message || "Compte supprimé avec succès.");
+    } catch (error: unknown) {
+      console.error("Erreur lors de la suppression du compte :", error);
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message || "Une erreur est survenue"
+        : error instanceof Error
+          ? error.message
+          : "Une erreur est survenue";
+      toast.error(message);
+    } finally {
+      setLoading(false);
     }
   };
 

@@ -3,6 +3,7 @@ import COLORS from "../../Styles/Styles";
 import { Slide } from "react-awesome-reveal";
 import Faq from "../../components/FAQ/faq";
 import AbonnementCard from "../../components/AbonnementCard/AbonnementCard";
+import FreeYearAbonnementCard from "../../components/AbonnementCard/FreeYearAbonnementCard";
 import Intro from "./Intro";
 import HowItWorks from "./HowItWorks";
 import Story from "./Story";
@@ -38,7 +39,10 @@ const LandingPage = () => {
       </Slide> */}
       <div className="car-ab">
         <Slide direction="up" triggerOnce>
-          <AbonnementCard />
+          <div className="plan-options">
+            <FreeYearAbonnementCard />
+            <AbonnementCard />
+          </div>
         </Slide>
       </div>
       <DownloadApp />
@@ -106,12 +110,25 @@ const StyledLandingPage = styled.section`
   .car-ab {
     background: ${COLORS.second};
     padding: 50px 20px;
+
+    .plan-options {
+      display: grid;
+      max-width: 850px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 20px;
+      margin: 0 auto;
+    }
   }
   .faq {
     height: auto;
     padding: 50px 20px;
   }
   @media (max-width: 450px) {
+    .car-ab .plan-options {
+      grid-template-columns: 1fr;
+    }
+
     .hero {
       height: 90svh;
       background: url("/assets/imgland.png");

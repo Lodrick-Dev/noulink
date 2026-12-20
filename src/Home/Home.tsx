@@ -5,7 +5,7 @@ import ListesHome from "../components/ListesHome/ListesHome";
 
 const Home = () => {
   const [saveur, setSaveur] = useState<string>("");
-  const [radiusKm, setRadiusKm] = useState(5);
+  const [radiusKm, setRadiusKm] = useState(20);
 
   return (
     <StyledHome>

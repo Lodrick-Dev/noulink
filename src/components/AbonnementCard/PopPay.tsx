@@ -1,6 +1,7 @@
 import styled, { keyframes } from "styled-components";
 import COLORS from "../../Styles/Styles";
 import AbonnementCard from "./AbonnementCard";
+import FreeYearAbonnementCard from "./FreeYearAbonnementCard";
 import { LockKeyhole, LockKeyholeOpen, ShieldCheck } from "lucide-react";
 import { Dynamic } from "../../Context/ContextDynamique";
 import axios from "axios";
@@ -82,6 +83,7 @@ const PopPay = () => {
     <StyledPopPay onClick={() => setPopToPay(false)}>
       <div className="slideUp">
         <div className="all-el" onClick={(e) => e.stopPropagation()}>
+          <FreeYearAbonnementCard />
           <AbonnementCard />
           <div className="consentement">
             <h3>

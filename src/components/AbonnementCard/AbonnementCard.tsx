@@ -139,7 +139,7 @@ const Header = styled.div`
 
 const Title = styled.h2`
   font-family: Georgia, serif;
-  font-size: 1.55rem;
+  font-size: 2.5rem !important;
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.2;
@@ -362,9 +362,7 @@ export default function AbonnementCard() {
       <Header>
         <Title>Pack Découverte</Title>
 
-        <Subtitle>
-          Une vitrine dédiée à ton activité sur Nou Link.
-        </Subtitle>
+        <Subtitle>Une vitrine dédiée à ton activité sur Nou Link.</Subtitle>
       </Header>
 
       <Price>

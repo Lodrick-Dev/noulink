@@ -16,45 +16,78 @@ import { LoadingHorizontal } from "../Loading/LoadingHorizontal";
 import { useAccount } from "../../Context/AccountContext";
 import { FormInfoCustomer } from "../GestionCustomer/FormInfoCustomer";
 import { useOrder } from "../../Context/OrderContext";
+import {
+  supabase,
+  supabaseAuthStorageKey,
+} from "../utils/supabaseClient";
 
 export const DashboardCustomer = () => {
   const [loading, setLoading] = useState(false);
 
   const nav = useNavigate();
 
-  const { signOut, token } = Dynamic();
+  const { signOut, token, setToken, setUserAuth, setIsPremium } = Dynamic();
   const { account } = useAccount();
 
   const { orders, loadingOrders } = useOrder();
 
   const deleteAccount = async () => {
-    if (window.confirm("Supprimer votre compte ? ")) {
-      setLoading(true);
+    if (!window.confirm("Supprimer votre compte ?")) return;
+    if (!token || !account?._id) {
+      toast.error("Votre session ou votre profil client est introuvable.");
+      return;
+    }
 
-      try {
-        const res = await axios({
-          method: "delete",
-          url: `${import.meta.env.VITE_APP_API}customer/delete/${account._id}`,
+    setLoading(true);
+    try {
+      const res = await axios.delete(
+        `${import.meta.env.VITE_APP_API}customer/delete/${encodeURIComponent(account._id)}`,
+        {
           withCredentials: true,
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        });
+        },
+      );
 
-        if (res.data?.success) {
-          toast.warning(res.data.message);
-
-          await signOut();
-
-          nav("/auth");
-        }
-      } catch (error) {
-        console.log(error);
-
-        toast.error("Une erreur est survenue");
-      } finally {
-        setLoading(false);
+      if (!res.data?.success) {
+        throw new Error(
+          res.data?.message || "La suppression du compte n’a pas abouti.",
+        );
       }
+
+      const { error: localSignOutError } = await supabase.auth.signOut({
+        scope: "local",
+      });
+      if (localSignOutError) {
+        console.error(
+          "Impossible d’effacer la session locale après suppression :",
+          localSignOutError,
+        );
+        for (const key of [
+          supabaseAuthStorageKey,
+          `${supabaseAuthStorageKey}-code-verifier`,
+          `${supabaseAuthStorageKey}-user`,
+        ]) {
+          localStorage.removeItem(key);
+        }
+      }
+
+      setUserAuth(null);
+      setToken("");
+      setIsPremium(false);
+      toast.success(res.data.message || "Compte supprimé avec succès.");
+      nav("/auth", { replace: true });
+    } catch (error: unknown) {
+      console.error("Erreur lors de la suppression du compte client :", error);
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message || "Une erreur est survenue"
+        : error instanceof Error
+          ? error.message
+          : "Une erreur est survenue";
+      toast.error(message);
+    } finally {
+      setLoading(false);
     }
   };
 
