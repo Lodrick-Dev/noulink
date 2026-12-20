@@ -10,6 +10,7 @@ type SellerWorkspaceProps = {
   description: string;
   actions?: ReactNode;
   children: ReactNode;
+  ordersOnly?: boolean;
 };
 
 const SellerWorkspace = ({
@@ -17,6 +18,7 @@ const SellerWorkspace = ({
   description,
   actions,
   children,
+  ordersOnly = false,
 }: SellerWorkspaceProps) => {
   const { orders } = useOrder();
   const pendingOrders = orders.filter(
@@ -44,14 +46,16 @@ const SellerWorkspace = ({
         </header>
 
         <nav className="workspace-nav" aria-label="Navigation vendeur">
-          <NavLink
-            to="/dashboard"
-            end
-            className={({ isActive }) => (isActive ? "active" : "")}
-          >
-            <Store size={18} aria-hidden="true" />
-            <span>Mon établissement</span>
-          </NavLink>
+          {!ordersOnly && (
+            <NavLink
+              to="/dashboard"
+              end
+              className={({ isActive }) => (isActive ? "active" : "")}
+            >
+              <Store size={18} aria-hidden="true" />
+              <span>Mon établissement</span>
+            </NavLink>
+          )}
           <NavLink
             to="/seller/orders"
             className={({ isActive }) => (isActive ? "active" : "")}

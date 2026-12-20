@@ -28,6 +28,7 @@ export const Orders = () => {
       <SellerWorkspace
         title="Commandes reçues"
         description="Suivez et gérez les commandes envoyées par vos clients."
+        ordersOnly
       >
         <LoadingContainer>
           <RefreshCw className="spin" size={32} />
@@ -41,6 +42,7 @@ export const Orders = () => {
     <SellerWorkspace
       title="Commandes reçues"
       description="Suivez et gérez les commandes envoyées par vos clients."
+      ordersOnly
       actions={
         <RefreshButton
           type="button"
