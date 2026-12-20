@@ -77,7 +77,7 @@ const FreeYearAbonnementCard = () => {
       ? activating
         ? "Activation en cours…"
         : "Activer mon année gratuite"
-      : "Créer mon profil gratuitement";
+      : "Référencer mon activité gratuitement";
 
   return (
     <Card>
