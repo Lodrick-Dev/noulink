@@ -93,17 +93,7 @@ const FreeYearAbonnementCard = () => {
             <Gift size={20} aria-hidden="true" />
           </span>
         </div>
-
-        <p className="eyebrow">
-          <Sparkles size={14} aria-hidden="true" />
-          C’est cadeau !
-        </p>
         <h2 className="title">1 an pour faire briller ton activité</h2>
-        <p className="intro">
-          Crée ta vitrine Nou Link et présente tes spécialités sans rien payer
-          pendant 12 mois.
-        </p>
-
         <div className="offer-price">
           <strong>0 €</strong>
           <span>pendant 1 an</span>
