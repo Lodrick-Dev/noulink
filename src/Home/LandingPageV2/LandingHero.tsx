@@ -92,8 +92,8 @@ const Hero = styled.section`
     linear-gradient(
       110deg,
       rgba(20, 43, 69, 0.97) 0%,
-      rgba(31, 64, 104, 0.91) 54%,
-      rgba(31, 64, 104, 0.58) 100%
+      rgba(31, 64, 104, 0.91) 0%,
+      rgba(31, 64, 104, 0.58) 0%
     ),
     url("/assets/imgland.png") center / cover no-repeat;
   color: ${COLORS.white};
